@@ -55,6 +55,8 @@ var SUITES = Object.freeze([
 	"ephemeral-staff-founding",
 
 	// Virtual planning and proposal conversion
+	"oracle-schema",
+	"request-schema",
 	"plan",
 	"plan-snapshot",
 	"plan-operations",
