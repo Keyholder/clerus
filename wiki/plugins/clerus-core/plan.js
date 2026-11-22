@@ -14,6 +14,9 @@ var messageEffects = require(
 var deferredEffects = require(
 	"$:/plugins/clerus/core/deferred-effect.js"
 );
+var requestSchema = require(
+	"$:/plugins/clerus/core/request-schema.js"
+);
 
 function equal(left, right) {
 	return JSON.stringify(left) === JSON.stringify(right);
@@ -71,6 +74,7 @@ function Plan(snapshot) {
     this.parentRevision = null;
 	this.messages = new Map();
 	this.deferred = new Map();
+	this.requests = new Map();
 }
 
 Plan.prototype.assertOpen = function () {
@@ -237,7 +241,8 @@ Plan.prototype.export = function () {
 		version: 1,
 		effects: effects,
 		messages: Array.from(this.messages.values()),
-		deferred: Array.from(this.deferred.values())
+		deferred: Array.from(this.deferred.values()),
+		requests: Array.from(this.requests.values())
 	});
 };
 
@@ -264,6 +269,7 @@ Plan.prototype.fork = function () {
 	branch.parentRevision = this.revision;
 
 	branch.deferred = new Map(this.deferred);
+	branch.requests = new Map(this.requests);
 
 	return branch;
 };
@@ -292,11 +298,13 @@ Plan.prototype.accept = function (branch) {
 	var touched = new Set(branch.touched);
 	var messages = new Map(branch.messages);
 	var deferred = new Map(branch.deferred);
+	var requests = new Map(branch.requests);
 
 	this.current = current;
 	this.touched = touched;
 	this.messages = messages;
 	this.deferred = deferred;
+	this.requests = requests;
 	this.revision++;
 
 	branch.state = "accepted";
@@ -306,6 +314,7 @@ Plan.prototype.accept = function (branch) {
 	branch.touched.clear();
 	branch.messages.clear();
 	branch.deferred.clear();
+	branch.requests.clear();
 };
 
 Plan.prototype.send = function (value) {
@@ -328,6 +337,47 @@ Plan.prototype.send = function (value) {
 	}
 
 	this.messages.set(message.id, message);
+	this.revision++;
+
+	return "recorded";
+};
+
+Plan.prototype.request = function (value) {
+	this.assertOpen();
+
+	var request = requestSchema.validate(value);
+	var previous = this.requests.get(request.id);
+
+	if (previous) {
+		if (
+			requestSchema.fingerprint(previous) !==
+			requestSchema.fingerprint(request)
+		) {
+			throw new Error(
+				"Request identity was reused for another prescription"
+			);
+		}
+
+		return "already-recorded";
+	}
+
+	var collides = Array.from(this.requests.values()).some(
+		function (candidate) {
+			return (
+				candidate.outcomeEvent === request.outcomeEvent ||
+				candidate.id === request.outcomeEvent ||
+				candidate.outcomeEvent === request.id
+			);
+		}
+	);
+
+	if (collides) {
+		throw new Error(
+			"Request and outcome identities collide inside the plan"
+		);
+	}
+
+	this.requests.set(request.id, request);
 	this.revision++;
 
 	return "recorded";
@@ -381,6 +431,7 @@ Plan.prototype.seal = function () {
 	this.touched.clear();
 	this.messages.clear();
 	this.deferred.clear();
+	this.requests.clear();
 
 	return schemas.copyJSON(this.compiled);
 };
@@ -401,6 +452,7 @@ Plan.prototype.abort = function () {
 	this.touched.clear();
 	this.messages.clear();
 	this.deferred.clear();
+	this.requests.clear();
 };
 
 /*

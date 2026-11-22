@@ -15,6 +15,9 @@ var messageEffects = require(
 var deferredEffects = require(
 	"$:/plugins/clerus/core/deferred-effect.js"
 );
+var requestSchema = require(
+	"$:/plugins/clerus/core/request-schema.js"
+);
 
 function fieldsOnly(record, allowed, description) {
 	if (
@@ -51,7 +54,7 @@ function validate(value) {
 	], "proposal owner");
 
 	fieldsOnly(proposal.plan, [
-		"version", "effects", "messages", "deferred"
+		"version", "effects", "messages", "deferred", "requests"
 	], "proposal plan");
 
 	var space = jobTitles.classify(proposal.owner.title);
@@ -203,6 +206,52 @@ function validate(value) {
 		});
 	}
 
+	if (!Array.isArray(proposal.plan.requests)) {
+		throw new Error("Proposal requests must be an array");
+	}
+
+	/*
+	Event identities share a namespace within the continuation.
+	Request identities must not collide with those reserved
+	event identities either.
+	*/
+	var reservedIds = new Set();
+
+	messages.forEach(function (message) {
+		reservedIds.add(message.id);
+	});
+
+	deferred.forEach(function (effect) {
+		if (reservedIds.has(effect.id)) {
+			throw new Error(
+				"Proposal event identity was reused"
+			);
+		}
+
+		reservedIds.add(effect.id);
+	});
+
+	var requests = proposal.plan.requests.map(function (value) {
+		var request = requestSchema.assertOwner(
+			value,
+			proposal.owner
+		);
+
+		if (
+			reservedIds.has(request.id) ||
+			reservedIds.has(request.outcomeEvent)
+		) {
+			throw new Error(
+				"Proposal request or outcome identity was reused"
+			);
+		}
+
+		reservedIds.add(request.id);
+		reservedIds.add(request.outcomeEvent);
+
+		return request;
+	});
+
 	return schemas.copyJSON({
 		version: 1,
 		owner: {
@@ -214,9 +263,27 @@ function validate(value) {
 			version: 1,
 			effects: effects,
 			messages: messages,
-			deferred: deferred
+			deferred: deferred,
+			requests: requests
 		}
 	});
 }
 
+/*
+Accept a proposal, not an arbitrary plan-shaped object.
+The same definition must be used at every acceptance boundary.
+*/
+function hasConsequences(value) {
+	var proposal = validate(value);
+	var plan = proposal.plan;
+
+	return (
+		plan.effects.length !== 0 ||
+		plan.messages.length !== 0 ||
+		plan.deferred.length !== 0 ||
+		plan.requests.length !== 0
+	);
+}
+
 exports.validate = validate;
+exports.hasConsequences = hasConsequences;

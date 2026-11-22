@@ -26,6 +26,9 @@ var observation = require(
 var reactionEvents = require(
 	"$:/plugins/clerus/core/reaction-event.js"
 );
+var proposals = require(
+	"$:/plugins/clerus/core/proposal-schema.js"
+);
 
 function describe(error) {
 	return {
@@ -303,11 +306,7 @@ function execute(options) {
 					reason: "incoming-obligation-already-completed"
 				};
 			}
-		} else if (
-			proposal.plan.effects.length !== 0 ||
-			proposal.plan.messages.length !== 0 ||
-			proposal.plan.deferred.length !== 0
-		) {
+		} else if (proposals.hasConsequences(proposal)) {
 			var work = proposalWork.convert(
 				proposal,
 				options.newId(),

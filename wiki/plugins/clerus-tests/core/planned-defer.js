@@ -149,7 +149,8 @@ function testProposalIncludesDeferredEffects() {
 			version: 1,
 			effects: [],
 			messages: [],
-			deferred: [value]
+			deferred: [value],
+			requests: []
 		}
 	};
 

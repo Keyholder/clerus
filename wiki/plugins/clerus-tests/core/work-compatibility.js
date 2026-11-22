@@ -105,7 +105,8 @@ function fixture(tw) {
 			},
 			plan: {
 				version: 1,
-				effects: [transition(title)]
+				effects: [transition(title)],
+				requests: []
 			}
 		};
 	}

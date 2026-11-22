@@ -184,7 +184,8 @@ function testSendingDoesNotCreateRecipient(tw) {
 		plan: {
 			version: 1,
 			effects: [],
-			messages: [outgoing]
+			messages: [outgoing],
+			requests: []
 		}
 	};
 

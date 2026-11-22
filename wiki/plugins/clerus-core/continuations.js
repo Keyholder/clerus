@@ -606,11 +606,7 @@ function create(options) {
 			);
 		}
 
-		var nonempty = (
-			proposal.plan.effects.length !== 0 ||
-			proposal.plan.messages.length !== 0 ||
-			proposal.plan.deferred.length !== 0
-		);
+		var nonempty = proposals.hasConsequences(proposal);
 
 		if (nonempty && typeof options.newId !== "function") {
 			throw new Error(

@@ -141,7 +141,8 @@ function fixture(tw) {
 				effects: [
 					stores.transition(target, null, created)
 				],
-				messages: []
+				messages: [],
+				requests: []
 			}
 		}
 	};

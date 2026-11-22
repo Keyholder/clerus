@@ -100,7 +100,8 @@ function fixture(tw, messageOnly) {
 				registry: {
 					note: { form: "memo", data: 42 }
 				}
-			}]
+			}],
+			requests: []
 		}
 	};
 

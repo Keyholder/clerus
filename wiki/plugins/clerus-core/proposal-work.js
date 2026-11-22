@@ -17,6 +17,19 @@ var schemas = require("$:/plugins/clerus/core/schemas.js");
 function convert(value, id, platform, establishing) {
 	var proposal = proposals.validate(value);
 
+	/*
+	The preparation layer knows requests, but the current WAL
+	does not yet preserve their lifecycle.
+
+	Reject before accepting any consequences. Never silently
+	discard an external obligation during conversion.
+	*/
+	if (proposal.plan.requests.length !== 0) {
+		throw new Error(
+			"Request publication is not implemented yet"
+		);
+	}
+
 	if (
 		proposal.owner.state === null &&
 		establishing !== true

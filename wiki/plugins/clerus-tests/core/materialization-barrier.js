@@ -86,7 +86,8 @@ function fixture(tw) {
 			version: 1,
 			effects: [
 				stores.transition(owner, before, after)
-			]
+			],
+			requests: []
 		}
 	};
 
