@@ -1041,6 +1041,21 @@ function create(options) {
 					result = stopRequests();
 					break;
 
+				case "oracle-demo":
+					result = require(
+						"$:/plugins/clerus/core/oracle-demo-management.js"
+					).prepare({
+						wiki: wiki,
+						Tiddler: tw.Tiddler,
+						platform: platform,
+						newId: newId,
+						now: clock,
+						retentionDelay: prototypeWalReceipts
+							? 150000
+							: 0
+					});
+					break;
+
 				default:
 					throw new Error("Unknown Clerus command: " + name);
 			}
