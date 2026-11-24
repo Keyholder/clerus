@@ -8,6 +8,9 @@ module-type: library
 
 var schemas = require("$:/plugins/clerus/core/schemas.js");
 var requests = require("$:/plugins/clerus/core/request-schema.js");
+var attempts = require(
+	"$:/plugins/clerus/core/request-attempt.js"
+);
 
 var hasOwn = Function.call.bind(Object.prototype.hasOwnProperty);
 
@@ -35,10 +38,10 @@ function put(record, key, value) {
 }
 
 /*
-Validate request reservations together with existing event identities.
+Validate request and attempt reservations together with existing
+event identities.
 
-At this implementation stage every published request is unfinished:
-attempt must be null and completion must be null.
+Completed request evidence is not supported at this stage.
 */
 function validate(options) {
 	schemas.assertPlatform(options.platform);
@@ -79,11 +82,15 @@ function validate(options) {
 		);
 
 		if (
-			(entry.mode !== "ready" && entry.mode !== "paused") ||
-			entry.attempt !== null
+			entry.mode !== "ready" &&
+			entry.mode !== "paused"
 		) {
 			throw new Error("Unsupported waiting request state");
 		}
+
+		var attempt = entry.attempt === null
+			? null
+			: attempts.validate(entry.attempt);
 
 		var prescription = requests.assertPlatform(
 			entry.prescription,
@@ -125,10 +132,20 @@ function validate(options) {
 		occupied.add(id);
 		occupied.add(prescription.outcomeEvent);
 
+		if (attempt !== null) {
+			if (occupied.has(attempt.id)) {
+				throw new Error(
+					"Continuation attempt identity collision"
+				);
+			}
+
+			occupied.add(attempt.id);
+		}
+
 		put(result, id, {
 			prescription: prescription,
 			mode: entry.mode,
-			attempt: null
+			attempt: attempt
 		});
 
 		put(witnesses, id, {

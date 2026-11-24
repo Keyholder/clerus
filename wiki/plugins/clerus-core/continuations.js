@@ -39,6 +39,12 @@ var termination = require(
 var requestState = require(
 	"$:/plugins/clerus/core/request-state.js"
 );
+var requestAttempts = require(
+	"$:/plugins/clerus/core/request-attempt.js"
+);
+var requestSchema = require(
+	"$:/plugins/clerus/core/request-schema.js"
+);
 
 var hasOwn = Function.call.bind(Object.prototype.hasOwnProperty);
 
@@ -783,6 +789,76 @@ function create(options) {
 		return "completed";
 	}
 
+	function registerAttempt(title, requestId, value) {
+		requestSchema.identity(requestId);
+
+		var loaded = read(title);
+		var record = loaded.record;
+		var proposed = requestAttempts.initial(value);
+
+		if (!hasOwn(record.requests, requestId)) {
+			throw new Error("Request is not waiting");
+		}
+
+		var entry = record.requests[requestId];
+
+		/*
+		Confirmation is permitted even if the request was paused
+		after the original registration.
+
+		It does not authorize any new external execution.
+		*/
+		if (entry.attempt !== null) {
+			if (
+				requestAttempts.configuration(entry.attempt) !==
+				requestAttempts.configuration(proposed)
+			) {
+				throw new Error(
+					"Request already has another attempt"
+				);
+			}
+
+			return {
+				status: "already-registered",
+				journal: title,
+				request: requestId,
+				attempt: entry.attempt.id,
+				startAllowed: false
+			};
+		}
+
+		if (record.work !== null) {
+			throw new Error(
+				"Cannot register an attempt during active materialization"
+			);
+		}
+
+		if (entry.mode !== "ready") {
+			throw new Error("Request is paused");
+		}
+
+		entry.attempt = proposed;
+
+		/*
+		replace() validates all identity reservations before writing.
+		A thrown write never returns startAllowed.
+		*/
+		replace(
+			loaded,
+			record,
+			options.platform,
+			"ContinuationAttemptRegistrationError"
+		);
+
+		return {
+			status: "registered",
+			journal: title,
+			request: requestId,
+			attempt: proposed.id,
+			startAllowed: true
+		};
+	}
+
 	return Object.freeze({
 		accept: accept,
 		read: read,
@@ -791,7 +867,8 @@ function create(options) {
 		pending: pending,
 		acceptEvent: acceptEvent,
 		failEvent: failEvent,
-		completeEphemeral: completeEphemeral
+		completeEphemeral: completeEphemeral,
+		registerAttempt: registerAttempt
 	});
 }
 
