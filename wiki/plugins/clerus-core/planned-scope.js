@@ -40,6 +40,16 @@ function open(options) {
 		throw new Error("newId must be a function");
 	}
 
+	if (
+		options.oracleRegistry !== undefined &&
+		(
+			!options.oracleRegistry ||
+			typeof options.oracleRegistry.resolve !== "function"
+		)
+	) {
+		throw new Error("oracleRegistry must provide resolve()");
+	}
+
 	var plan = options.plan;
 	plan.assertOpen();
 
@@ -406,6 +416,12 @@ function open(options) {
 				);
 			}
 
+			if (options.oracleRegistry === undefined) {
+				throw new Error(
+					"Oracle requests require a configured registry"
+				);
+			}
+
 			var current = activePlan.read(options.title);
 
 			if (
@@ -417,10 +433,24 @@ function open(options) {
 				);
 			}
 
+			var selector = {
+				contract: service.contract,
+				profile: service.profile,
+				revision: service.revision
+			};
+
+			var binding = options.oracleRegistry.resolve(selector);
+
 			/*
-			Validate all supplied JSON before allocating identities.
-			These provisional identities are never published.
+			Resolve and normalize before allocating identities.
+
+			Normalization belongs to preparation of a new order.
+			Recovery uses the accepted prescription verbatim.
 			*/
+			var normalizedInput = binding.normalizeInput(input);
+			var normalizedParameters =
+				binding.normalizeParameters(service.parameters);
+
 			var prepared = requestSchema.validate({
 				version: 1,
 				id: "validation-oracle-request",
@@ -432,14 +462,9 @@ function open(options) {
 					executor: executor
 				},
 
-				oracle: {
-					contract: service.contract,
-					profile: service.profile,
-					revision: service.revision
-				},
-
-				input: input,
-				parameters: service.parameters,
+				oracle: selector,
+				input: normalizedInput,
+				parameters: normalizedParameters,
 				correlation: correlation
 			});
 

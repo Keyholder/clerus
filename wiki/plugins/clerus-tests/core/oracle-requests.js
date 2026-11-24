@@ -11,6 +11,9 @@ var plannedReactions = require(
 	"$:/plugins/clerus/core/planned-reaction.js"
 );
 var scopes = require("$:/plugins/clerus/core/scope.js");
+var registries = require(
+	"$:/plugins/clerus/core/oracle-registry.js"
+);
 
 function assert(condition, message) {
 	if (!condition) {
@@ -102,6 +105,46 @@ function fixture(tw, foreignCustody, bound) {
 		} : null)
 	}, foreignCustody ? foreign : platform);
 
+	function unchanged(value) {
+		return value;
+	}
+
+	var oracleRegistry = registries.create({
+		contracts: [{
+			id: "test-contract",
+			normalizeInput: unchanged,
+			normalizeParameters: unchanged,
+			normalizeOutcome: unchanged
+		}],
+
+		profiles: [{
+			id: "test-profile",
+			revision: "configuration-1",
+			contract: "test-contract",
+			adapter: "test-adapter",
+			configuration: null
+		}],
+
+		adapters: [{
+			id: "test-adapter",
+			recovery: "manual",
+
+			prepare: function () {
+				throw new Error(
+					"Ordering tests must not prepare external attempts"
+				);
+			},
+
+			start: function () {
+				throw new Error(
+					"Ordering tests must not start external execution"
+				);
+			},
+
+			recover: null
+		}]
+	});
+
 	var runtime = new Runtime({
 		wiki: wiki,
 		Tiddler: tw.Tiddler,
@@ -113,6 +156,8 @@ function fixture(tw, foreignCustody, bound) {
 			return "oracle-request-identity-" +
 				String(sequence).padStart(12, "0");
 		},
+
+		oracleRegistry: oracleRegistry,
 
 		resolveExecutor: function () {
 			return handler;
@@ -137,7 +182,8 @@ function fixture(tw, foreignCustody, bound) {
 				platform: platform,
 				event: { type: "test" },
 				handler: value,
-				newId: runtime.newId
+				newId: runtime.newId,
+				oracleRegistry: oracleRegistry
 			});
 		},
 

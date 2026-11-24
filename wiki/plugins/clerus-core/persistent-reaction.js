@@ -172,6 +172,7 @@ function execute(options) {
 			event: event,
 			incoming: incoming,
 			newId: options.newId,
+			oracleRegistry: options.oracleRegistry,
 			acknowledgeResumption:
 				options.acknowledgeResumption === true
 		};

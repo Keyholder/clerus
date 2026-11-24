@@ -142,6 +142,7 @@ function run(options, establishing) {
 			eventType: event.type,
 			incoming: incoming,
 			newId: options.newId,
+			oracleRegistry: options.oracleRegistry,
 			establishing: establishing,
 			filterWarrantSnapshot:
 				typeof options.store.filterWarrantSnapshot === "function"

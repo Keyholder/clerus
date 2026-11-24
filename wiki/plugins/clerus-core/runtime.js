@@ -199,6 +199,8 @@ function Runtime(options) {
 		throw new Error("oracleRegistry must provide resolve()");
 	}
 
+	this.oracleRegistry = options.oracleRegistry;
+
 	this.requestService = options.oracleRegistry === undefined
 		? null
 		: requestServices.create({
@@ -304,7 +306,8 @@ Runtime.prototype.handlePersistentResult = function (
 		platform: this.platform,
 		event: { type: "suspended" },
 		handler: handler,
-		newId: this.newId
+		newId: this.newId,
+		oracleRegistry: this.oracleRegistry
 	});
 
 	result.notification = {
@@ -349,7 +352,8 @@ Runtime.prototype.executePersistentIngress = function (context) {
 		event: context.event,
 		incoming: context.incoming,
 		handler: context.handler,
-		newId: this.newId
+		newId: this.newId,
+		oracleRegistry: this.oracleRegistry
 	});
 
 	this.handlePersistentResult(
@@ -716,6 +720,7 @@ Runtime.prototype.drainContinuationMessages = function () {
 				platform: this.platform,
 				handler: handler,
 				newId: this.newId,
+				oracleRegistry: this.oracleRegistry,
 				continuation: {
 					title: selected.title,
 					eventId: selected.id
@@ -908,6 +913,7 @@ function dispatchContinuationActivation(title, id) {
 			platform: this.platform,
 			handler: handler,
 			newId: this.newId,
+			oracleRegistry: this.oracleRegistry,
 			continuation: {
 				title: title,
 				eventId: id
@@ -1118,6 +1124,7 @@ function dispatchPass(title, event, incoming) {
 			incoming: incoming,
 			handler: handler,
 			newId: this.newId,
+			oracleRegistry: this.oracleRegistry,
 			acknowledgeResumption: resumptionPending && resumedEvent
 		});
 
