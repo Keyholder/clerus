@@ -365,8 +365,13 @@ function create(options) {
 
 			var terminatedHistory = termination.hasHistory(record);
 
+			var pendingRequestFact =
+				typeof options.store.requestFactsPending === "function" &&
+				options.store.requestFactsPending(title);
+
 			var canDelete = empty &&
 				!terminatedHistory &&
+				!pendingRequestFact &&
 				currentTime() >= record.retainUntil;
 
 			if (canDelete) {

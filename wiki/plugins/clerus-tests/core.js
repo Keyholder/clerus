@@ -57,6 +57,7 @@ var SUITES = Object.freeze([
 	// Virtual planning and proposal conversion
 	"oracle-schema",
 	"oracle-registry",
+	"request-service",
 	"request-schema",
 	"plan",
 	"plan-snapshot",

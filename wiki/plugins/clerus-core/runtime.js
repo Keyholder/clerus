@@ -69,6 +69,9 @@ var walEnvelope = require(
 var continuationEvents = require(
 	"$:/plugins/clerus/core/continuation-event.js"
 );
+var requestServices = require(
+	"$:/plugins/clerus/core/request-service.js"
+);
 
 function Runtime(options) {
 	schemas.assertPlatform(options.platform);
@@ -185,6 +188,35 @@ function Runtime(options) {
 		platform: this.platform,
 		newId: this.newId
 	});
+
+	if (
+		options.oracleRegistry !== undefined &&
+		(
+			!options.oracleRegistry ||
+			typeof options.oracleRegistry.resolve !== "function"
+		)
+	) {
+		throw new Error("oracleRegistry must provide resolve()");
+	}
+
+	this.requestService = options.oracleRegistry === undefined
+		? null
+		: requestServices.create({
+			store: this.store,
+			platform: this.platform,
+			continuations: this.continuations,
+			registry: options.oracleRegistry,
+			newId: this.newId
+		});
+
+	if (this.requestService !== null) {
+		/*
+		Shared infrastructure hook for managers using this store.
+		No authoritative state lives in this function.
+		*/
+		this.store.requestFactsPending =
+			this.requestService.pendingFor;
+	}
 
 	this.readJobs = this.readJobs.bind(this);
 
@@ -1535,7 +1567,10 @@ Runtime.prototype.inspect = function () {
 			? null
 			: schemas.copyJSON(this.lastCollection),
 		obligations: this.summarizeObligations(),
-		observation: this.observationStatus()
+		observation: this.observationStatus(),
+		requestService: this.requestService === null
+			? null
+			: this.requestService.inspect()
 	};
 };
 
@@ -1682,6 +1717,70 @@ function resumePass(title) {
 	});
 }
 
+function runRequestsPass() {
+	if (
+		this.executing ||
+		this.scheduler.running ||
+		this.runningDeferred ||
+		this.observing
+	) {
+		throw new Error("Cannot run requests during execution");
+	}
+
+	if (this.requestService === null) {
+		throw new Error("Oracle registry is not configured");
+	}
+
+	this.executing = true;
+
+	try {
+		return this.requestService.run();
+	} finally {
+		this.executing = false;
+	}
+}
+
+function flushRequestFactsPass() {
+	if (
+		this.executing ||
+		this.scheduler.running ||
+		this.runningDeferred ||
+		this.observing
+	) {
+		throw new Error("Cannot register request facts during execution");
+	}
+
+	if (this.requestService === null) {
+		throw new Error("Oracle registry is not configured");
+	}
+
+	this.executing = true;
+
+	try {
+		return this.requestService.flush();
+	} finally {
+		this.executing = false;
+	}
+}
+
+Runtime.prototype.runRequests = function () {
+	return this.passes.run(
+		this,
+		runRequestsPass,
+		arguments,
+		true
+	);
+};
+
+Runtime.prototype.flushRequestFacts = function () {
+	return this.passes.run(
+		this,
+		flushRequestFactsPass,
+		arguments,
+		true
+	);
+};
+
 Runtime.prototype.collectionBarriers = function () {
 	var reasons = [];
 
@@ -1710,6 +1809,13 @@ Runtime.prototype.collectionBarriers = function () {
 
 	if (this.pendingObservation !== null) {
 		reasons.push("observation-registration-unresolved");
+	}
+
+	if (
+		this.requestService !== null &&
+		this.requestService.hasPendingFacts()
+	) {
+		reasons.push("request-facts-pending");
 	}
 
 	return reasons;
