@@ -275,7 +275,7 @@ function testFailedInitializationPreservesDocuments(tw) {
 	var record = JSON.parse(journal.fields.text);
 	var ids = Object.keys(record.events);
 
-	assert(record.version === 2);
+	assert(record.version === 3);
 	assert(record.kind === "continuation");
 	assert(record.work === null);
 	assert(record.diagnostics.length === 1);
@@ -504,7 +504,7 @@ function testRecordedAcknowledgementFinishesWithoutReinitialization(tw) {
 	var journal = f.wiki.getTiddler(result.obligation);
 	var record = JSON.parse(journal.fields.text);
 
-	assert(record.version === 2);
+	assert(record.version === 3);
 	assert(record.kind === "continuation");
 	assert(record.work === null);
 	assert(Object.keys(record.events).length === 0);

@@ -96,7 +96,7 @@ function fixture(tw) {
 	var before = store.read(target).fields;
 
 	var work = {
-		version: 2,
+		version: 3,
 		id: "material-work-identity-0001",
 		checks: [{
 			title: guard,
@@ -112,7 +112,8 @@ function fixture(tw) {
 			jobTransition(second)
 		],
 		blocks: [],
-		emits: []
+		emits: [],
+		requests: []
 	};
 
 	function execute(value) {

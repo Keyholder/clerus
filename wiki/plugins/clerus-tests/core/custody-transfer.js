@@ -85,12 +85,12 @@ function fixture(tw) {
 	});
 
 	var record = {
-		version: 2,
+		version: 3,
 		kind: "continuation",
 		platform: sourcePlatform,
 		retainUntil: 0,
 		work: {
-			version: 2,
+			version: 3,
 			id: workId,
 			checks: [],
 			transitions: [
@@ -108,11 +108,14 @@ function fixture(tw) {
 					type: "order",
 					registry: {}
 				}
-			}]
+			}],
+			requests: []
 		},
 		events: {},
+		requests: {},
 		evidence: {
 			identities: {},
+			requests: {},
 			receipts: {}
 		},
 		diagnostics: []

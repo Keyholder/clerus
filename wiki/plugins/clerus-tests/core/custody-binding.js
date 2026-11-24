@@ -81,23 +81,26 @@ function fixture(tw) {
 	});
 
 	var record = {
-		version: 2,
+		version: 3,
 		kind: "continuation",
 		platform: platform,
 		retainUntil: 0,
 		work: {
-			version: 2,
+			version: 3,
 			id: workId,
 			checks: [],
 			transitions: [
 				stores.transition(target, before, after)
 			],
 			blocks: [],
-			emits: []
+			emits: [],
+			requests: []
 		},
 		events: {},
+		requests: {},
 		evidence: {
 			identities: {},
+			requests: {},
 			receipts: {}
 		},
 		diagnostics: []

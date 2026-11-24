@@ -117,7 +117,7 @@ function fixture(tw) {
 	};
 
 	var journal = runtime.continuations.accept({
-		version: 2,
+		version: 3,
 		id: "repair-initial-work-00001",
 		checks: [],
 		transitions: [],
@@ -125,7 +125,8 @@ function fixture(tw) {
 		emits: [{
 			id: originalId,
 			event: event
-		}]
+		}],
+		requests: []
 	});
 
 	runtime.recover();

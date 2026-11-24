@@ -17,19 +17,6 @@ var schemas = require("$:/plugins/clerus/core/schemas.js");
 function convert(value, id, platform, establishing) {
 	var proposal = proposals.validate(value);
 
-	/*
-	The preparation layer knows requests, but the current WAL
-	does not yet preserve their lifecycle.
-
-	Reject before accepting any consequences. Never silently
-	discard an external obligation during conversion.
-	*/
-	if (proposal.plan.requests.length !== 0) {
-		throw new Error(
-			"Request publication is not implemented yet"
-		);
-	}
-
 	if (
 		proposal.owner.state === null &&
 		establishing !== true
@@ -37,6 +24,18 @@ function convert(value, id, platform, establishing) {
 		throw new Error(
 			"Birth proposal requires an establishing event"
 		);
+	}
+
+	if (proposal.plan.requests.length !== 0) {
+		schemas.assertPlatform(platform);
+
+		proposal.plan.requests.forEach(function (request) {
+			if (request.platform !== platform) {
+				throw new Error(
+					"Cannot convert a foreign request"
+				);
+			}
+		});
 	}
 
 	var emits = proposal.plan.messages.map(function (message) {
@@ -84,7 +83,8 @@ function convert(value, id, platform, establishing) {
 
 	if (
 		proposal.plan.effects.length === 0 &&
-		emits.length === 0
+		emits.length === 0 &&
+		proposal.plan.requests.length === 0
 	) {
 		return null;
 	}
@@ -96,7 +96,7 @@ function convert(value, id, platform, establishing) {
 	);
 
 	return works.validate({
-		version: 2,
+		version: 3,
 		id: id,
 		checks: ownerChanges
 			? []
@@ -106,7 +106,8 @@ function convert(value, id, platform, establishing) {
 			}],
 		transitions: proposal.plan.effects,
 		blocks: [proposal.owner.title],
-		emits: emits
+		emits: emits,
+		requests: proposal.plan.requests
 	});
 }
 

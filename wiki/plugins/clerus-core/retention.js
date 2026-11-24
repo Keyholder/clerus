@@ -193,6 +193,45 @@ function evaluate(options) {
 					);
 				}
 
+				Object.keys(continuation.requests).forEach(
+					function (id) {
+						var request =
+							continuation.requests[id].prescription;
+
+						add(request.recipient.title, {
+							kind: "waiting-request",
+							wal: fields.title,
+							request: id
+						});
+					}
+				);
+
+				if (continuation.work !== null) {
+					continuation.work.requests.forEach(
+						function (request) {
+							/*
+							A matching published request already
+							carries the obligation.
+							*/
+							if (
+								hasOwn(
+									continuation.requests,
+									request.id
+								)
+							) {
+								return;
+							}
+
+							add(request.recipient.title, {
+								kind: "planned-request",
+								wal: fields.title,
+								work: continuation.work.id,
+								request: request.id
+							});
+						}
+					);
+				}
+
 				return;
 			}
 

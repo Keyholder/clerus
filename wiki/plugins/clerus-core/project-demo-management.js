@@ -60,7 +60,7 @@ exports.create = function (options) {
 		}
 
 		options.publisher.publish({
-			version: 2,
+			version: 3,
 			id: newId(),
 			checks: [],
 			transitions: [
@@ -97,7 +97,8 @@ exports.create = function (options) {
 						}
 					}
 				}
-			}]
+			}],
+			requests: []
 		}, journal);
 
 		return {
@@ -139,7 +140,7 @@ exports.create = function (options) {
 
 	function publishOrder(title, current, journal, registry) {
 		options.publisher.publish({
-			version: 2,
+			version: 3,
 			id: newId(),
 			checks: [{
 				title: title,
@@ -158,7 +159,8 @@ exports.create = function (options) {
 					},
 					registry: registry
 				}
-			}]
+			}],
+			requests: []
 		}, journal);
 
 		return {

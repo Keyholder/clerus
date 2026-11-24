@@ -79,7 +79,7 @@ function fixture(tw) {
 	var messageId = "birth-proposal-message-0001";
 
 	var journal = manager.accept({
-		version: 2,
+		version: 3,
 		id: newId(),
 		checks: [],
 		transitions: [],
@@ -102,7 +102,8 @@ function fixture(tw) {
 					}
 				}
 			}
-		}]
+		}],
+		requests: []
 	});
 
 	manager.resume(journal);

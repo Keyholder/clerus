@@ -184,7 +184,7 @@ function testFailedRecipientIsSuspended(tw) {
 		f.wiki.getTiddler(result.obligation).fields.text
 	);
 
-	assert(record.version === 2);
+	assert(record.version === 3);
 	assert(record.kind === "continuation");
 	assert(record.work === null);
 	assert(record.diagnostics.length === 1);

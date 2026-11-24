@@ -286,12 +286,12 @@ function create(options) {
 		}
 
 		var initial = {
-			version: 2,
+			version: 3,
 			kind: "continuation",
 			platform: platform,
 			retainUntil: clock() + (prototypeWalReceipts ? 150000 : 0),
 			work: {
-				version: 2,
+				version: 3,
 				id: newId(),
 				checks: [],
 				transitions: [],
@@ -315,11 +315,14 @@ function create(options) {
 							}
 						}
 					}
-				}]
+				}],
+				requests: []
 			},
 			events: {},
+			requests: {},
 			evidence: {
 				identities: {},
+				requests: {},
 				receipts: {}
 			},
 			diagnostics: []
@@ -650,15 +653,17 @@ function create(options) {
 		};
 
 		var record = {
-			version: 2,
+			version: 3,
 			kind: "continuation",
 			platform: platform,
 			retainUntil:
 				clock() + (prototypeWalReceipts ? 150000 : 0),
 			work: null,
 			events: {},
+			requests: {},
 			evidence: {
 				identities: {},
+				requests: {},
 				receipts: {}
 			},
 			diagnostics: []
@@ -672,14 +677,15 @@ function create(options) {
 		});
 
 		record.work = {
-			version: 2,
+			version: 3,
 			id: workId,
 			checks: [],
 			transitions: [
 				stores.transition(title, before, after)
 			],
 			blocks: [],
-			emits: []
+			emits: [],
+			requests: []
 		};
 
 		workPublisher.publishRecord(record, journal);

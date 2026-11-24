@@ -93,12 +93,12 @@ function fixture(tw, handler) {
 		"clerus-custody": platform,
 		"clerus-wal-kind": "continuation",
 		text: JSON.stringify({
-			version: 2,
+			version: 3,
 			kind: "continuation",
 			platform: platform,
 			retainUntil: 0,
 			work: {
-				version: 2,
+				version: 3,
 				id: "persistent-notification-work-0001",
 				checks: [],
 				transitions: [],
@@ -106,11 +106,14 @@ function fixture(tw, handler) {
 				emits: [{
 					id: eventId,
 					event: event
-				}]
+				}],
+				requests: []
 			},
 			events: {},
+			requests: {},
 			evidence: {
 				identities: {},
+				requests: {},
 				receipts: {}
 			},
 			diagnostics: []

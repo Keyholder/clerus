@@ -195,7 +195,7 @@ function testReactionFailurePausesItsInput(tw) {
 	var record = JSON.parse(journal.fields.text);
 
 	assert(journal.fields["clerus-custody"] === "user");
-	assert(record.version === 2);
+	assert(record.version === 3);
 	assert(record.kind === "continuation");
 	assert(record.work === null);
 

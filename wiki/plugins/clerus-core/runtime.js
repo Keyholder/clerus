@@ -1189,12 +1189,13 @@ function prepareObservationStage(runtime) {
 		work: emits.length === 0
 			? null
 			: {
-				version: 2,
+				version: 3,
 				id: runtime.newId(),
 				checks: [],
 				transitions: [],
 				blocks: [],
-				emits: emits
+				emits: emits,
+				requests: []
 			},
 		journal: null,
 		registered: false,

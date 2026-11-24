@@ -51,7 +51,7 @@ function environment(tw, handlers) {
 
 	function publish(event) {
 		var title = runtime.continuations.accept({
-			version: 2,
+			version: 3,
 			id: runtime.newId(),
 			checks: [],
 			transitions: [],
@@ -59,7 +59,8 @@ function environment(tw, handlers) {
 			emits: [{
 				id: runtime.newId(),
 				event: event
-			}]
+			}],
+			requests: []
 		});
 
 		runtime.recover();

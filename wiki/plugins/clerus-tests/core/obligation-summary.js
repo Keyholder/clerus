@@ -59,14 +59,16 @@ function fixture(tw) {
 		var activationId = "summary-activation-identity-01";
 
 		var record = {
-			version: 2,
+			version: 3,
 			kind: "continuation",
 			platform: platform,
 			retainUntil: 0,
 			work: null,
 			events: {},
+			requests: {},
 			evidence: {
 				identities: {},
+				requests: {},
 				receipts: {}
 			},
 			diagnostics: []

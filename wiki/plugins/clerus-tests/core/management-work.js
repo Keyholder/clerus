@@ -32,7 +32,7 @@ function fixture(tw) {
 	});
 
 	var work = {
-		version: 2,
+		version: 3,
 		id: "management-publisher-work-0001",
 		checks: [],
 		transitions: [
@@ -44,7 +44,8 @@ function fixture(tw) {
 			})
 		],
 		blocks: [],
-		emits: []
+		emits: [],
+		requests: []
 	};
 
 	return {
@@ -77,14 +78,16 @@ function testPreservesExplicitDeadline(tw) {
 	var f = fixture(tw);
 
 	f.publisher.publishRecord({
-		version: 2,
+		version: 3,
 		kind: "continuation",
 		platform: f.platform,
 		retainUntil: 1234567,
 		work: f.work,
 		events: {},
+		requests: {},
 		evidence: {
 			identities: {},
+			requests: {},
 			receipts: {}
 		},
 		diagnostics: []

@@ -113,7 +113,7 @@ function fixture(tw) {
 	}
 
 	var title = manager.accept({
-		version: 2,
+		version: 3,
 		id: newId(),
 		checks: [],
 		transitions: [],
@@ -130,7 +130,8 @@ function fixture(tw) {
 					registry: outgoing.registry
 				}
 			};
-		})
+		}),
+		requests: []
 	});
 
 	manager.resume(title);

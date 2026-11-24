@@ -303,7 +303,7 @@ function testMaterialReactionUsesContinuation(tw) {
 	var record = JSON.parse(journal.fields.text);
 
 	assert(journal.fields["clerus-wal-kind"] === "continuation");
-	assert(record.version === 2);
+	assert(record.version === 3);
 	assert(record.kind === "continuation");
 	assert(record.work);
 	assert(record.work.id);

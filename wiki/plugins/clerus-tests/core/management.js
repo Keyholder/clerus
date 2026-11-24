@@ -2476,14 +2476,16 @@ function pausedDocumentDelivery(f, tw) {
 		"clerus-custody": "user",
 		"clerus-wal-kind": "continuation",
 		text: JSON.stringify({
-			version: 2,
+			version: 3,
 			kind: "continuation",
 			platform: f.platform,
 			retainUntil: 0,
 			work: null,
 			events: waiting,
+			requests: {},
 			evidence: {
 				identities: identities,
+				requests: {},
 				receipts: {}
 			},
 			diagnostics: []

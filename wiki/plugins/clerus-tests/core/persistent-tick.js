@@ -192,7 +192,7 @@ function testFailedTickPreservesEvidence(tw) {
 	var body = JSON.parse(journal.fields.text);
 
 	assert(journal.fields["clerus-custody"] === "user");
-	assert(body.version === 2);
+	assert(body.version === 3);
 	assert(body.kind === "continuation");
 	assert(body.work === null);
 	assert(body.events[tick.eventId].mode === "paused");

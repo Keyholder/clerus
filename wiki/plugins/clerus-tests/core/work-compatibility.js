@@ -113,12 +113,13 @@ function fixture(tw) {
 
 	function work(title) {
 		return {
-			version: 2,
+			version: 3,
 			id: "compatibility-work-000001",
 			checks: [],
 			transitions: [transition(title)],
 			blocks: [],
-			emits: []
+			emits: [],
+			requests: []
 		};
 	}
 
@@ -132,14 +133,16 @@ function fixture(tw) {
 			"clerus-custody": platform,
 			"clerus-wal-kind": "continuation",
 			text: JSON.stringify({
-				version: 2,
+				version: 3,
 				kind: "continuation",
 				platform: platform,
 				retainUntil: 0,
 				work: value,
 				events: {},
+				requests: {},
 				evidence: {
 					identities: {},
+					requests: {},
 					receipts: {}
 				},
 				diagnostics: []

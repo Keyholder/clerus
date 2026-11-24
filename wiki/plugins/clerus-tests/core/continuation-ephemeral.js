@@ -120,7 +120,7 @@ function fixture(tw, settings) {
 	var id = "ephemeral-v2-event-000001";
 
 	var journal = runtime.continuations.accept({
-		version: 2,
+		version: 3,
 		id: "ephemeral-v2-work-0000001",
 		checks: [],
 		transitions: [],
@@ -128,7 +128,8 @@ function fixture(tw, settings) {
 		emits: [{
 			id: id,
 			event: event
-		}]
+		}],
+		requests: []
 	});
 
 	runtime.recover();

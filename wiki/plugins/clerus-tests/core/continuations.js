@@ -70,7 +70,7 @@ function fixture(tw, retention) {
 
 	function work(id) {
 		return {
-			version: 2,
+			version: 3,
 			id: id,
 			checks: [],
 			transitions: [first, second].map(function (title) {
@@ -91,7 +91,8 @@ function fixture(tw, retention) {
 				);
 			}),
 			blocks: [],
-			emits: []
+			emits: [],
+			requests: []
 		};
 	}
 
@@ -99,7 +100,7 @@ function fixture(tw, retention) {
 		var title = "$:/clerus/wal/" + platform + "/" + name;
 
 		var record = {
-			version: 2,
+			version: 3,
 			kind: "continuation",
 			platform: platform,
 			retainUntil: retention
@@ -107,8 +108,10 @@ function fixture(tw, retention) {
 				: 0,
 			work: value,
 			events: {},
+			requests: {},
 			evidence: {
 				identities: {},
+				requests: {},
 				receipts: {}
 			},
 			diagnostics: []
@@ -420,7 +423,7 @@ function testPausedRemainderReturnsToUser(tw) {
 	}
 
 	var title = f.runtime.continuations.accept({
-		version: 2,
+		version: 3,
 		id: "paused-remainder-work-0001",
 		checks: [],
 		transitions: [],
@@ -428,7 +431,8 @@ function testPausedRemainderReturnsToUser(tw) {
 		emits: [
 			{ id: failedId, event: delivery() },
 			{ id: successfulId, event: delivery() }
-		]
+		],
+		requests: []
 	});
 
 	f.runtime.recover();
@@ -492,7 +496,7 @@ function testTerminationConfirmsInterruptedWrite(tw) {
 	};
 
 	var title = f.runtime.continuations.accept({
-		version: 2,
+		version: 3,
 		id: "termination-interrupted-work-0001",
 		checks: [],
 		transitions: [],
@@ -503,7 +507,8 @@ function testTerminationConfirmsInterruptedWrite(tw) {
 				kind: "activation",
 				recipient: recipient
 			}
-		}]
+		}],
+		requests: []
 	});
 
 	f.runtime.recover();
@@ -583,7 +588,7 @@ function terminationFixture(tw) {
 	}
 
 	var title = f.runtime.continuations.accept({
-		version: 2,
+		version: 3,
 		id: "termination-boundaries-work-0001",
 		checks: [],
 		transitions: [],
@@ -592,7 +597,8 @@ function terminationFixture(tw) {
 			{ id: firstId, event: activation(f.first) },
 			{ id: secondId, event: activation(f.second) },
 			{ id: readyId, event: activation(f.referenced) }
-		]
+		],
+		requests: []
 	});
 
 	f.runtime.recover();

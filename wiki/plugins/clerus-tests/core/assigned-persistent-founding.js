@@ -224,7 +224,7 @@ function fixture(tw) {
 				wiki.getTiddler(journal).fields.text
 			);
 
-			assert(record.version === 2);
+			assert(record.version === 3);
 			assert(record.kind === "continuation");
 
 			var events = Object.keys(record.events).map(

@@ -70,15 +70,17 @@ exports.create = function (options) {
 	*/
 	function publish(work, journal) {
 		var record = {
-			version: 2,
+			version: 3,
 			kind: "continuation",
 			platform: options.platform,
 			retainUntil: options.now() +
 				(options.prototypeWalReceipts ? 150000 : 0),
 			work: work,
 			events: {},
+			requests: {},
 			evidence: {
 				identities: {},
+				requests: {},
 				receipts: {}
 			},
 			diagnostics: []

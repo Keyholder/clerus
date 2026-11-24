@@ -74,14 +74,16 @@ function testOperationalReferencesAreImmediateGrounds() {
 
 function continuation() {
 	return {
-		version: 2,
+		version: 3,
 		kind: "continuation",
 		platform: "browser",
 		retainUntil: 0,
 		work: null,
 		events: {},
+		requests: {},
 		evidence: {
 			identities: {},
+			requests: {},
 			receipts: {}
 		},
 		diagnostics: []
@@ -163,7 +165,7 @@ function testAcceptedFutureReferenceRetains() {
 	var body = continuation();
 
 	body.work = {
-		version: 2,
+		version: 3,
 		id: "retention-future-reference-work-0001",
 		checks: [],
 		transitions: [{
@@ -173,7 +175,8 @@ function testAcceptedFutureReferenceRetains() {
 			after: after
 		}],
 		blocks: [],
-		emits: []
+		emits: [],
+		requests: []
 	};
 
 	var report = evaluate([owner, job("target")], [

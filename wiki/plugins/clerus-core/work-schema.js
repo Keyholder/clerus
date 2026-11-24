@@ -13,6 +13,9 @@ var events = require("$:/plugins/clerus/core/event-schema.js");
 var custodySchema = require(
 	"$:/plugins/clerus/core/custody-schema.js"
 );
+var requestSchema = require(
+	"$:/plugins/clerus/core/request-schema.js"
+);
 
 var hasOwn = Function.call.bind(Object.prototype.hasOwnProperty);
 
@@ -163,15 +166,22 @@ function validate(value) {
 	var work = schemas.copyJSON(value);
 
 	fieldsOnly(work, [
-		"version", "id", "checks", "transitions", "blocks", "emits"
+		"version",
+		"id",
+		"checks",
+		"transitions",
+		"blocks",
+		"emits",
+		"requests"
 	], "work");
 
 	if (
-		work.version !== 2 ||
+		work.version !== 3 ||
 		!Array.isArray(work.checks) ||
 		!Array.isArray(work.transitions) ||
 		!Array.isArray(work.blocks) ||
-		!Array.isArray(work.emits)
+		!Array.isArray(work.emits) ||
+		!Array.isArray(work.requests)
 	) {
 		throw new Error("Invalid material work");
 	}
@@ -180,9 +190,12 @@ function validate(value) {
 
 	if (
 		work.transitions.length === 0 &&
-		work.emits.length === 0
+		work.emits.length === 0 &&
+		work.requests.length === 0
 	) {
-		throw new Error("Work must contain transitions or emissions");
+		throw new Error(
+			"Work must contain transitions, emissions or requests"
+		);
 	}
 
 	var targets = new Set();
@@ -275,13 +288,34 @@ function validate(value) {
 		return effect;
 	});
 
+	var reserved = new Set(emits.map(function (effect) {
+		return effect.id;
+	}));
+
+	var pendingRequests = work.requests.map(function (value) {
+		var request = requestSchema.validate(value);
+
+		if (
+			reserved.has(request.id) ||
+			reserved.has(request.outcomeEvent)
+		) {
+			throw new Error("Work request identity was reused");
+		}
+
+		reserved.add(request.id);
+		reserved.add(request.outcomeEvent);
+
+		return request;
+	});
+
 	return schemas.copyJSON({
-		version: 2,
+		version: 3,
 		id: work.id,
 		checks: checks,
 		transitions: transitions,
 		blocks: blocks,
-		emits: emits
+		emits: emits,
+		requests: pendingRequests
 	});
 }
 

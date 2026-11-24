@@ -98,14 +98,16 @@ function fixture(tw) {
 
 	function record() {
 		return {
-			version: 2,
+			version: 3,
 			kind: "continuation",
 			platform: source,
 			retainUntil: deadline,
 			work: null,
 			events: {},
+			requests: {},
 			evidence: {
 				identities: {},
+				requests: {},
 				receipts: {}
 			},
 			diagnostics: []

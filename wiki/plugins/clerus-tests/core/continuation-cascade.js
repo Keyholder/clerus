@@ -83,7 +83,7 @@ function fixture(tw, settings) {
 
 		assert(found.length === 1);
 		assert(found[0].kind === "continuation");
-		assert(found[0].record.version === 2);
+		assert(found[0].record.version === 3);
 
 		observedJournals.push(found[0].title);
 	}

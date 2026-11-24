@@ -231,7 +231,7 @@ function testSealAndAbort() {
 	}, "aborted");
 }
 
-function testProposalAndAcceptanceGuard() {
+function testProposalConversion() {
 	var empty = newPlan();
 
 	assert(
@@ -245,18 +245,29 @@ function testProposalAndAcceptanceGuard() {
 	var value = proposals.validate(proposal(plan));
 
 	assert(value.plan.requests.length === 1);
-	assert(
-		proposals.hasConsequences(value),
-		"A request-only reaction must not disappear as empty"
+	assert(proposals.hasConsequences(value));
+
+	var work = proposalWork.convert(
+		value,
+		"planned-request-work-0001",
+		"node"
 	);
+
+	assert(work.version === 3);
+	assert(work.transitions.length === 0);
+	assert(work.emits.length === 0);
+	assert(work.requests.length === 1);
+	assert(work.checks.length === 1);
+	assert(work.blocks[0] === value.owner.title);
+	assert(work.requests[0].id === request("0001").id);
 
 	throws(function () {
 		proposalWork.convert(
 			value,
-			"planned-request-work-0001",
-			"node"
+			"planned-request-work-0002",
+			"browser"
 		);
-	}, "Request publication is not implemented yet");
+	}, "foreign request");
 }
 
 function testOwnerAndEventIdentity() {
@@ -312,8 +323,8 @@ exports.run = function () {
 			testSealAndAbort
 		],
 		[
-			"planned requests: nonempty proposal and acceptance guard",
-			testProposalAndAcceptanceGuard
+			"planned requests: request-only proposal conversion",
+			testProposalConversion
 		],
 		[
 			"planned requests: owner and event identity binding",

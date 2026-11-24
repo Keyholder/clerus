@@ -65,7 +65,7 @@ function fixture(tw) {
 	var before = runtime.store.read(target).fields;
 
 	var work = {
-		version: 2,
+		version: 3,
 		id: "event-work-identity-00001",
 		checks: [],
 		transitions: [
@@ -93,7 +93,8 @@ function fixture(tw) {
 					}
 				}
 			}
-		}]
+		}],
+		requests: []
 	};
 
 	return {

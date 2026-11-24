@@ -80,7 +80,7 @@ function fixture(tw, reschedule) {
 	var runtime = createRuntime();
 
 	var journal = runtime.continuations.accept({
-		version: 2,
+		version: 3,
 		id: "activation-initial-work-01",
 		checks: [],
 		transitions: [],
@@ -96,7 +96,8 @@ function fixture(tw, reschedule) {
 				type: "order",
 				registry: {}
 			}
-		}]
+		}],
+		requests: []
 	});
 
 	runtime.recover();

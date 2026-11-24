@@ -1124,7 +1124,7 @@ function testIncidentProtocol() {
 
 function testWalEnvelopeReading() {
 	var body = {
-		version: 2,
+		version: 3,
 		kind: "continuation",
 		platform: "browser"
 	};
@@ -1188,7 +1188,7 @@ function testWalEnvelopeReading() {
 	fields.type = "application/json";
 
 	assert(read({
-		version: 2,
+		version: 3,
 		kind: "continuation",
 		platform: "browser",
 		work: "invalid"
@@ -1202,7 +1202,7 @@ function testRequiredWalEnvelope() {
 		"clerus-custody": "user",
 		"clerus-wal-kind": "continuation",
 		text: JSON.stringify({
-			version: 2,
+			version: 3,
 			kind: "continuation",
 			platform: "browser"
 		})

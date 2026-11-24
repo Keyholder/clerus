@@ -11,7 +11,7 @@ var schemas = require("$:/plugins/clerus/core/schemas.js");
 var KINDS = ["continuation"];
 
 function supports(version, kind) {
-	return version === 2 && kind === "continuation";
+	return version === 3 && kind === "continuation";
 }
 
 function platformOf(title) {
@@ -99,7 +99,7 @@ function read(fields) {
 		);
 	}
 
-	if (record.version !== 2) {
+	if (record.version !== 3) {
 		return unavailable(
 			"unsupported",
 			platform,

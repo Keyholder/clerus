@@ -58,6 +58,7 @@ exports.create = function (options) {
 					if (
 						record.work === null &&
 						Object.keys(record.events).length === 0 &&
+						Object.keys(record.requests).length === 0 &&
 						record.diagnostics.length === 0
 					) {
 						candidates.set(title, "prototype-empty-wal");

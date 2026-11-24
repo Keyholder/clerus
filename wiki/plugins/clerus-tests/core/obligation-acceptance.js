@@ -142,7 +142,7 @@ function testAcceptedBeforeMaterialization(tw) {
 		f.wiki.getTiddler(journal).fields.text
 	);
 
-	assert(record.version === 2);
+	assert(record.version === 3);
 	assert(record.kind === "continuation");
 	assert(Number.isSafeInteger(record.retainUntil));
 	assert(record.work.transitions.length === 1);

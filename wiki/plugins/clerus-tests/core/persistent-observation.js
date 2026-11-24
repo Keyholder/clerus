@@ -770,23 +770,26 @@ function movingObserverFixture(tw) {
 			"clerus-custody": sourcePlatform,
 			"clerus-wal-kind": "continuation",
 			text: JSON.stringify({
-				version: 2,
+				version: 3,
 				kind: "continuation",
 				platform: sourcePlatform,
 				retainUntil: 0,
 				work: {
-					version: 2,
+					version: 3,
 					id: workId,
 					checks: [],
 					transitions: [
 						stores.transition(title, before, after)
 					],
 					blocks: [],
-					emits: []
+					emits: [],
+					requests: []
 				},
 				events: {},
+				requests: {},
 				evidence: {
 					identities: {},
+					requests: {},
 					receipts: {}
 				},
 				diagnostics: []
@@ -831,12 +834,12 @@ function movingObserverFixture(tw) {
 			"clerus-custody": "user",
 			"clerus-wal-kind": "continuation",
 			text: JSON.stringify({
-				version: 2,
+				version: 3,
 				kind: "continuation",
 				platform: sourcePlatform,
 				retainUntil: 0,
 				work: {
-					version: 2,
+					version: 3,
 					id: nextId(),
 					checks: [],
 					transitions: [],
@@ -855,11 +858,14 @@ function movingObserverFixture(tw) {
 								keys: ["document"]
 							}
 						}
-					}]
+					}],
+					requests: []
 				},
 				events: {},
+				requests: {},
 				evidence: {
 					identities: {},
+					requests: {},
 					receipts: {}
 				},
 				diagnostics: []

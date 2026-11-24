@@ -92,7 +92,7 @@ function fixture(tw) {
 
 	function birth() {
 		return {
-			version: 2,
+			version: 3,
 			id: newId(),
 			checks: [],
 			transitions: [
@@ -119,13 +119,14 @@ function fixture(tw) {
 				})
 			],
 			blocks: [],
-			emits: []
+			emits: [],
+			requests: []
 		};
 	}
 
 	function establishingWork() {
 		return {
-			version: 2,
+			version: 3,
 			id: newId(),
 			checks: [],
 			transitions: [],
@@ -148,7 +149,8 @@ function fixture(tw) {
 						}
 					}
 				}
-			}]
+			}],
+			requests: []
 		};
 	}
 

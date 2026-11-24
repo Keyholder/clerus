@@ -37,6 +37,8 @@ function evaluate(options) {
 			activations: { ready: 0, paused: 0 },
 			notifications: { ready: 0, paused: 0 }
 		},
+		plannedRequests: 0,
+		requests: { ready: 0, paused: 0 },
 		unreadable: []
 	};
 
@@ -69,6 +71,23 @@ function evaluate(options) {
 			if (record.work !== null) {
 				result.materializations++;
 			}
+
+			if (record.work !== null) {
+				record.work.requests.forEach(function (request) {
+					if (
+						!Object.prototype.hasOwnProperty.call(
+							record.requests,
+							request.id
+						)
+					) {
+						result.plannedRequests++;
+					}
+				});
+			}
+
+			Object.keys(record.requests).forEach(function (id) {
+				result.requests[record.requests[id].mode]++;
+			});
 
 			Object.keys(record.events).forEach(function (id) {
 				var entry = record.events[id];

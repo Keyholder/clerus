@@ -12,6 +12,9 @@ var events = require("$:/plugins/clerus/core/event-schema.js");
 var custodySchema = require(
 	"$:/plugins/clerus/core/custody-schema.js"
 );
+var requestState = require(
+	"$:/plugins/clerus/core/request-state.js"
+);
 
 var hasOwn = Function.call.bind(Object.prototype.hasOwnProperty);
 
@@ -50,11 +53,12 @@ function validate(value, platform, journal) {
 		"events",
 		"evidence",
 		"diagnostics",
-		"retainUntil"
+		"retainUntil",
+		"requests"
 	], "continuation");
 
 	if (
-		record.version !== 2 ||
+		record.version !== 3 ||
 		record.kind !== "continuation" ||
 		record.platform !== platform ||
 		!Array.isArray(record.diagnostics)
@@ -63,7 +67,7 @@ function validate(value, platform, journal) {
 	}
 
 	fieldsOnly(record.evidence, [
-		"identities", "receipts"
+		"identities", "receipts", "requests"
 	], "continuation evidence");
 
 	var deadline = custodySchema.retainUntil(record.retainUntil);
@@ -174,6 +178,15 @@ function validate(value, platform, journal) {
 		});
 	}
 
+	var requestView = requestState.validate({
+		platform: platform,
+		requests: record.requests,
+		evidence: record.evidence.requests,
+		identities: identities,
+		emits: work === null ? [] : work.emits,
+		planned: work === null ? [] : work.requests
+	});
+
 	var diagnostics = record.diagnostics.map(function (entry) {
 		if (!schemas.isRecord(entry)) {
 			throw new Error(
@@ -185,14 +198,16 @@ function validate(value, platform, journal) {
 	});
 
 	var result = {
-		version: 2,
+		version: 3,
 		kind: "continuation",
 		platform: platform,
 		retainUntil: deadline,
 		work: work,
 		events: waiting,
+		requests: requestView.requests,
 		evidence: {
 			identities: identities,
+			requests: requestView.evidence,
 			receipts: emptyRecord(
 				record.evidence.receipts,
 				"Continuation receipts"

@@ -73,7 +73,7 @@ function fixture(tw, initialize) {
 	var runtime = createRuntime();
 
 	var journal = runtime.continuations.accept({
-		version: 2,
+		version: 3,
 		id: "birth-delivery-work-0001",
 		checks: [],
 		transitions: [],
@@ -101,7 +101,8 @@ function fixture(tw, initialize) {
 					}
 				}
 			}
-		}]
+		}],
+		requests: []
 	});
 
 	runtime.continuations.resume(journal);
@@ -182,7 +183,7 @@ function testRejectedInitializationCreatesNothing(tw) {
 	var record = JSON.parse(journal.fields.text);
 
 	assert(journal.fields["clerus-custody"] === "user");
-	assert(record.version === 2);
+	assert(record.version === 3);
 	assert(record.kind === "continuation");
 	assert(record.work === null);
 	assert(record.diagnostics.length === 1);

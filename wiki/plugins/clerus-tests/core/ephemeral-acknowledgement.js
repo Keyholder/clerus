@@ -102,7 +102,7 @@ function fixture(tw) {
 	};
 
 	var journal = manager.accept({
-		version: 2,
+		version: 3,
 		id: "ephemeral-ack-work-identity",
 		checks: [],
 		transitions: [],
@@ -115,7 +115,8 @@ function fixture(tw) {
 				recipient: message.recipient,
 				registry: message.registry
 			}
-		}]
+		}],
+		requests: []
 	});
 
 	manager.resume(journal);

@@ -161,7 +161,7 @@ function testTickStartsIndependentReportWave(tw) {
 	var record = JSON.parse(journal.fields.text);
 	var ids = Object.keys(record.events);
 
-	assert(record.version === 2);
+	assert(record.version === 3);
 	assert(record.kind === "continuation");
 	assert(record.work === null);
 	assert(ids.length === 1);

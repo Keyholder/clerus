@@ -36,6 +36,9 @@ var custodySchema = require(
 var termination = require(
 	"$:/plugins/clerus/core/continuation-termination.js"
 );
+var requestState = require(
+	"$:/plugins/clerus/core/request-state.js"
+);
 
 var hasOwn = Function.call.bind(Object.prototype.hasOwnProperty);
 
@@ -99,15 +102,17 @@ function create(options) {
 		}
 
 		var initial = {
-			version: 2,
+			version: 3,
 			kind: "continuation",
 			platform: options.platform,
 			retainUntil: newDeadline(),
 			work: value,
 			events: {},
+			requests: {},
 			evidence: {
 				identities: {},
-				receipts: {}
+				receipts: {},
+				requests: {}
 			},
 			diagnostics: []
 		};
@@ -329,6 +334,10 @@ function create(options) {
 					);
 				});
 
+				work.requests.forEach(function (request) {
+					requestState.publish(record, request);
+				});
+
 				record.work = null;
 			}
 
@@ -338,7 +347,12 @@ function create(options) {
 				title
 			);
 
-			var empty = Object.keys(record.events).length === 0;
+			var eventIds = Object.keys(record.events);
+			var requestIds = Object.keys(record.requests);
+
+			var empty =
+				eventIds.length === 0 &&
+				requestIds.length === 0;
 
 			var terminatedHistory = termination.hasHistory(record);
 
@@ -354,21 +368,20 @@ function create(options) {
 				));
 			} else {
 				var after = schemas.copyJSON(loaded.fields);
-
 				after.text = JSON.stringify(record);
 
-				var waitingIds = Object.keys(record.events);
+				var readyEvents = eventIds.some(function (id) {
+					return record.events[id].mode === "ready";
+				});
+
+				var readyRequests = requestState.hasReady(record);
 
 				if (
+					!readyEvents &&
+					!readyRequests &&
 					(
-						waitingIds.length === 0 &&
+						!empty ||
 						terminatedHistory
-					) ||
-					(
-						waitingIds.length > 0 &&
-						waitingIds.every(function (id) {
-							return record.events[id].mode === "paused";
-						})
 					)
 				) {
 					after["clerus-custody"] = "user";
@@ -662,7 +675,7 @@ function create(options) {
 		return "accepted";
 	}
 
-		function failEvent(title, id, recipient, cause) {
+	function failEvent(title, id, recipient, cause) {
 		var loaded = read(title);
 		var record = loaded.record;
 
@@ -704,6 +717,8 @@ function create(options) {
 				return record.events[key].mode === "ready";
 			}
 		);
+
+		hasReady = hasReady || requestState.hasReady(record);
 
 		replace(
 			loaded,

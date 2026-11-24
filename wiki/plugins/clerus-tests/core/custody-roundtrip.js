@@ -96,12 +96,12 @@ function fixture(tw) {
 			"clerus-custody": from.platform,
 			"clerus-wal-kind": "continuation",
 			text: JSON.stringify({
-				version: 2,
+				version: 3,
 				kind: "continuation",
 				platform: from.platform,
 				retainUntil: 0,
 				work: {
-					version: 2,
+					version: 3,
 					id: workId,
 					checks: [],
 					transitions: [
@@ -112,11 +112,14 @@ function fixture(tw) {
 						)
 					],
 					blocks: [],
-					emits: []
+					emits: [],
+					requests: []
 				},
 				events: {},
+				requests: {},
 				evidence: {
 					identities: {},
+					requests: {},
 					receipts: {}
 				},
 				diagnostics: []
