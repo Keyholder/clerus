@@ -278,6 +278,10 @@ function create(options) {
 
 		issueJobTitle: titles
 			? titles.issue
+			: undefined,
+
+		readOracleBinding: project
+			? project.readWarrantBinding
 			: undefined
 	});
 }

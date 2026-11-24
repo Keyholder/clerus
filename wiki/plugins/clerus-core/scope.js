@@ -26,6 +26,12 @@ var roles = require("$:/plugins/clerus/core/roles.js");
 var warrantSchema = require(
 	"$:/plugins/clerus/core/warrant-schema.js"
 );
+var oracleSchema = require(
+	"$:/plugins/clerus/core/oracle-schema.js"
+);
+var requestSchema = require(
+	"$:/plugins/clerus/core/request-schema.js"
+);
 
 function define(record, key, value) {
 	Object.defineProperty(record, key, {
@@ -113,7 +119,10 @@ function open(options) {
 		"establishOperational",
 		"atomicMaterialization",
 		"checkDeferred",
-		"acceptDeferred"
+		"acceptDeferred",
+		"readOracleBinding",
+		"prepareOracleRequest",
+		"acceptOracleRequest"
 	].forEach(function (name) {
 		if (
 			options[name] !== undefined &&
@@ -131,6 +140,7 @@ function open(options) {
 		updates: new Map(),
 		messages: [],
 		deferred: false,
+		requests: [],
 		projectEffects: [],
 		warrantEffects: []
 	};
@@ -302,6 +312,7 @@ function open(options) {
 			updates: new Map(),
 			messages: state.messages.slice(),
 			deferred: state.deferred,
+			requests: state.requests.slice(),
 			projectEffects: state.projectEffects.slice(),
 			warrantEffects: state.warrantEffects.slice()
 		};
@@ -409,6 +420,18 @@ function open(options) {
 
 			if (candidate.deferred && !state.deferred) {
 				options.acceptDeferred();
+			}
+
+			for (
+				var requestIndex = state.requests.length;
+				requestIndex < candidate.requests.length;
+				requestIndex++
+			) {
+				options.acceptOracleRequest(
+					schemas.copyJSON(
+						candidate.requests[requestIndex]
+					)
+				);
 			}
 		}
 
@@ -1506,6 +1529,109 @@ function open(options) {
 		});
 	}
 
+	function inspectOracle(node) {
+		assertPresent(node);
+
+		if (node.form !== "oracle") {
+			throw new Error("Document is not an oracle");
+		}
+
+		var document = oracleSchema.validate(node.value);
+
+		if (
+			!Object.prototype.hasOwnProperty.call(
+				document,
+				"binding"
+			)
+		) {
+			return {
+				active: true,
+				reason: null
+			};
+		}
+
+		if (typeof options.readOracleBinding !== "function") {
+			return {
+				active: false,
+				reason: "Oracle binding inspection is unavailable"
+			};
+		}
+
+		var result = schemas.copyJSON(
+			options.readOracleBinding(
+				document.binding,
+				registrySnapshot()
+			)
+		);
+
+		if (
+			!schemas.isRecord(result) ||
+			typeof result.active !== "boolean" ||
+			(
+				result.reason !== null &&
+				typeof result.reason !== "string"
+			) ||
+			(result.active && result.reason !== null) ||
+			(
+				!result.active &&
+				(
+					typeof result.reason !== "string" ||
+					result.reason.length === 0
+				)
+			)
+		) {
+			throw new Error(
+				"Invalid oracle binding inspection result"
+			);
+		}
+
+		return {
+			active: result.active,
+			reason: result.reason
+		};
+	}
+
+	function requestOracle(node, name, input, correlation) {
+		return run(function (candidate) {
+			assertPresent(node);
+
+			if (node.form !== "oracle") {
+				throw new Error("Document is not an oracle");
+			}
+
+			if (
+				typeof options.prepareOracleRequest !== "function" ||
+				typeof options.acceptOracleRequest !== "function"
+			) {
+				throw new Error(
+					"Oracle requests require a planned persistent context"
+				);
+			}
+
+			var service = oracleSchema.select(node.value, name);
+			var authority = inspectOracle(node);
+
+			if (!authority.active) {
+				throw new Error(authority.reason);
+			}
+
+			var prepared = requestSchema.validate(
+				options.prepareOracleRequest(
+					service,
+					schemas.copyJSON(input),
+					schemas.copyJSON(correlation)
+				)
+			);
+
+			candidate.requests.push(prepared);
+
+			return {
+				request: prepared.id,
+				event: prepared.outcomeEvent
+			};
+		});
+	}
+
 	function instanceFor(node) {
 		assertPresent(node);
 
@@ -1711,6 +1837,19 @@ function open(options) {
 						specification,
 						destination,
 						key
+					);
+				},
+
+				inspectOracle: function () {
+					return inspectOracle(node);
+				},
+
+				requestOracle: function (name, input, correlation) {
+					return requestOracle(
+						node,
+						name,
+						input,
+						correlation
 					);
 				}
 			})

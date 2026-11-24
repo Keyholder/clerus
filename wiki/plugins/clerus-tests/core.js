@@ -61,6 +61,7 @@ var SUITES = Object.freeze([
 	"plan-snapshot",
 	"plan-operations",
 	"planned-requests",
+	"oracle-requests",
 	"planned-scope",
 	"warrant-discovery",
 	"warrant-generation",

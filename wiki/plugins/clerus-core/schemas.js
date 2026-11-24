@@ -210,6 +210,13 @@ function formOf(document) {
 		return "warrant";
 	}
 
+	if (document.form === "oracle") {
+		require("$:/plugins/clerus/core/oracle-schema.js")
+			.validate(document);
+
+		return "oracle";
+	}
+
 	throw new Error("Unsupported document form");
 }
 

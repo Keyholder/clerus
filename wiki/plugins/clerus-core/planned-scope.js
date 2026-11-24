@@ -26,6 +26,9 @@ var establishmentInput = require(
 var localCustody = require(
 	"$:/plugins/clerus/core/local-custody.js"
 );
+var requestSchema = require(
+	"$:/plugins/clerus/core/request-schema.js"
+);
 
 function open(options) {
 	schemas.assertPlatform(options.platform);
@@ -226,6 +229,30 @@ function open(options) {
 
 	var usedEffectIds = new Set();
 
+	function allocateRequestIdentity() {
+		if (typeof options.newId !== "function") {
+			throw new Error(
+				"Oracle requests require an identity source"
+			);
+		}
+
+		var id = requestSchema.identity(options.newId());
+
+		if (usedEffectIds.has(id)) {
+			throw new Error(
+				"Effect identity source repeated an identity"
+			);
+		}
+
+		/*
+		Allocated identities remain consumed if the operation
+		or its plan branch is subsequently rejected.
+		*/
+		usedEffectIds.add(id);
+
+		return id;
+	}
+
 	return scopes.open(Object.assign({}, services, {
 		operational: registry,
 		incoming: options.incoming,
@@ -366,6 +393,74 @@ function open(options) {
 
 			usedEffectIds.add(effect.id);
 			activePlan.defer(effect);
+		},
+
+		prepareOracleRequest: function (
+			service,
+			input,
+			correlation
+		) {
+			if (typeof options.newId !== "function") {
+				throw new Error(
+					"Oracle requests require an identity source"
+				);
+			}
+
+			var current = activePlan.read(options.title);
+
+			if (
+				current.kind !== "materialized" ||
+				current.fields["clerus-executor"] !== executor
+			) {
+				throw new Error(
+					"Oracle request recipient has changed"
+				);
+			}
+
+			/*
+			Validate all supplied JSON before allocating identities.
+			These provisional identities are never published.
+			*/
+			var prepared = requestSchema.validate({
+				version: 1,
+				id: "validation-oracle-request",
+				outcomeEvent: "validation-oracle-outcome",
+				platform: options.platform,
+
+				recipient: {
+					title: options.title,
+					executor: executor
+				},
+
+				oracle: {
+					contract: service.contract,
+					profile: service.profile,
+					revision: service.revision
+				},
+
+				input: input,
+				parameters: service.parameters,
+				correlation: correlation
+			});
+
+			prepared.id = allocateRequestIdentity();
+			prepared.outcomeEvent = allocateRequestIdentity();
+
+			return requestSchema.validate(prepared);
+		},
+
+		acceptOracleRequest: function (value) {
+			var request = requestSchema.assertPlatform(
+				value,
+				options.platform
+			);
+
+			requestSchema.assertOwner(request, {
+				title: options.title,
+				executor: executor
+			});
+
+			return activePlan.request(request);
 		}
 	}));
 }
