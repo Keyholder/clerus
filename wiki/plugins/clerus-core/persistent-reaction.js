@@ -29,6 +29,9 @@ var reactionEvents = require(
 var proposals = require(
 	"$:/plugins/clerus/core/proposal-schema.js"
 );
+var continuationEvents = require(
+	"$:/plugins/clerus/core/continuation-event.js"
+);
 
 function describe(error) {
 	return {
@@ -48,33 +51,6 @@ function failed(phase, error, title) {
 		),
 		error: describe(error)
 	};
-}
-
-function messageEvent(delivery) {
-	if (delivery.kind === "notification") {
-		return Object.assign({}, delivery.notification, {
-			id: delivery.id
-		});
-	}
-
-	if (delivery.kind === "activation") {
-		return {
-			type: "tick",
-			id: delivery.id
-		};
-	}
-
-	var event = {
-		type: delivery.type,
-		id: delivery.id
-	};
-
-	if (delivery.type === "report") {
-		event.project = delivery.project;
-		event.role = delivery.role.slice();
-	}
-
-	return event;
 }
 
 function execute(options) {
@@ -169,7 +145,10 @@ function execute(options) {
 				};
 			}
 
-			event = messageEvent(delivery);
+			event = continuationEvents.present(
+				pendingEvent.event,
+				pendingEvent.id
+			);
 			incoming = delivery.kind === "delivery"
 				? delivery.registry
 				: undefined;

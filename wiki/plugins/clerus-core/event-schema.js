@@ -15,6 +15,9 @@ var establishmentInput = require(
 var notifications = require(
 	"$:/plugins/clerus/core/notification-schema.js"
 );
+var requestOutcomes = require(
+	"$:/plugins/clerus/core/request-outcome.js"
+);
 
 var hasOwn = Function.call.bind(Object.prototype.hasOwnProperty);
 
@@ -42,6 +45,13 @@ function identity(value) {
 
 function validate(value) {
 	var event = schemas.copyJSON(value);
+
+	if (
+		schemas.isRecord(event) &&
+		event.kind === "oracle-outcome"
+	) {
+		return requestOutcomes.event(event);
+	}
 
 	if (
 		schemas.isRecord(event) &&

@@ -45,6 +45,9 @@ var requestAttempts = require(
 var requestSchema = require(
 	"$:/plugins/clerus/core/request-schema.js"
 );
+var requestOutcomes = require(
+	"$:/plugins/clerus/core/request-outcome.js"
+);
 
 var hasOwn = Function.call.bind(Object.prototype.hasOwnProperty);
 
@@ -953,6 +956,139 @@ function create(options) {
 		};
 	}
 
+	function completeAttempt(
+		title,
+		requestId,
+		attemptId,
+		value
+	) {
+		requestSchema.identity(requestId);
+		requestSchema.identity(attemptId);
+
+		var outcome = requestOutcomes.validate(value);
+		var outcomeFingerprint =
+			requestOutcomes.fingerprint(outcome);
+
+		var loaded = read(title);
+		var record = loaded.record;
+
+		if (!hasOwn(record.evidence.requests, requestId)) {
+			throw new Error("Request registration is unknown");
+		}
+
+		var witness = record.evidence.requests[requestId];
+
+		/*
+		Confirm completion before requiring a waiting request.
+		The original event may already have been consumed.
+		*/
+		if (witness.completion !== null) {
+			if (
+				witness.completion.attempt !== attemptId ||
+				witness.completion.outcomeFingerprint !==
+					outcomeFingerprint
+			) {
+				throw new Error(
+					"Request already completed with another outcome"
+				);
+			}
+
+			return {
+				status: "already-completed",
+				journal: title,
+				request: requestId,
+				attempt: attemptId,
+				event: witness.outcomeEvent
+			};
+		}
+
+		if (!hasOwn(record.requests, requestId)) {
+			throw new Error("Request is not waiting");
+		}
+
+		var entry = record.requests[requestId];
+
+		if (
+			entry.attempt === null ||
+			entry.attempt.id !== attemptId
+		) {
+			throw new Error("Request attempt does not match");
+		}
+
+		if (entry.mode !== "ready") {
+			throw new Error("Request is paused");
+		}
+
+		var prescription = entry.prescription;
+		var eventId = prescription.outcomeEvent;
+
+		if (
+			hasOwn(record.events, eventId) ||
+			hasOwn(record.evidence.identities, eventId)
+		) {
+			throw new Error(
+				"Outcome event identity is already occupied"
+			);
+		}
+
+		var event = eventSchema.validate({
+			kind: "oracle-outcome",
+			recipient: prescription.recipient,
+			request: requestId,
+			attempt: attemptId,
+			outcome: outcome,
+			correlation: prescription.correlation
+		});
+
+		var eventFingerprint = eventSchema.fingerprint(event);
+
+		delete record.requests[requestId];
+
+		Object.defineProperty(record.events, eventId, {
+			value: {
+				mode: "ready",
+				event: event
+			},
+			enumerable: true,
+			writable: true,
+			configurable: true
+		});
+
+		Object.defineProperty(record.evidence.identities, eventId, {
+			value: eventFingerprint,
+			enumerable: true,
+			writable: true,
+			configurable: true
+		});
+
+		witness.completion = {
+			attempt: attemptId,
+			outcomeFingerprint: outcomeFingerprint,
+			eventFingerprint: eventFingerprint
+		};
+
+		/*
+		One authoritative replacement:
+		waiting request -> outcome event + completion evidence.
+
+		Active material work, if any, remains unchanged.
+		*/
+		replace(
+			loaded,
+			record,
+			options.platform,
+			"ContinuationAttemptCompletionError"
+		);
+
+		return {
+			status: "completed",
+			journal: title,
+			request: requestId,
+			attempt: attemptId,
+			event: eventId
+		};
+	}
+
 	return Object.freeze({
 		accept: accept,
 		read: read,
@@ -963,7 +1099,8 @@ function create(options) {
 		failEvent: failEvent,
 		completeEphemeral: completeEphemeral,
 		registerAttempt: registerAttempt,
-		checkpointAttempt: checkpointAttempt
+		checkpointAttempt: checkpointAttempt,
+		completeAttempt: completeAttempt
 	});
 }
 

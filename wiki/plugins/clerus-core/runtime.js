@@ -66,6 +66,9 @@ var continuationResolution = require(
 var walEnvelope = require(
 	"$:/plugins/clerus/core/wal-envelope.js"
 );
+var continuationEvents = require(
+	"$:/plugins/clerus/core/continuation-event.js"
+);
 
 function Runtime(options) {
 	schemas.assertPlatform(options.platform);
@@ -575,7 +578,8 @@ Runtime.prototype.drainContinuationMessages = function () {
 
 					if (
 						entry.event.kind !== "delivery" &&
-						entry.event.kind !== "notification"
+						entry.event.kind !== "notification" &&
+						entry.event.kind !== "oracle-outcome"
 					) {
 						continue;
 					}
@@ -666,19 +670,10 @@ Runtime.prototype.drainContinuationMessages = function () {
 			continue;
 		}
 
-		var deliveredEvent = event.kind === "notification"
-			? Object.assign({}, event.notification, {
-				id: selected.id
-			})
-			: {
-				type: event.type,
-				id: selected.id
-			};
-
-		if (event.type === "report") {
-			deliveredEvent.project = event.project;
-			deliveredEvent.role = event.role.slice();
-		}
+		var deliveredEvent = continuationEvents.present(
+			event,
+			selected.id
+		);
 
 		var result;
 

@@ -90,6 +90,7 @@ var SUITES = Object.freeze([
 	"request-publication",
 	"request-attempts",
 	"request-checkpoints",
+	"request-outcomes",
 	"recovery",
 	"material-birth",
 

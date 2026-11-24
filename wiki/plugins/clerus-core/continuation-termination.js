@@ -18,6 +18,7 @@ var hasOwn = Function.call.bind(Object.prototype.hasOwnProperty);
 function eligible(event) {
 	return event.kind === "notification" ||
 		event.kind === "activation" ||
+		event.kind === "oracle-outcome" ||
 		(
 			event.kind === "delivery" &&
 			Object.keys(event.registry).length === 0

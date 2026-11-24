@@ -215,7 +215,7 @@ function evaluate(options) {
 							*/
 							if (
 								hasOwn(
-									continuation.requests,
+									continuation.evidence.requests,
 									request.id
 								)
 							) {

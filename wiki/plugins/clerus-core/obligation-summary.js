@@ -35,7 +35,8 @@ function evaluate(options) {
 		waiting: {
 			deliveries: { ready: 0, paused: 0 },
 			activations: { ready: 0, paused: 0 },
-			notifications: { ready: 0, paused: 0 }
+			notifications: { ready: 0, paused: 0 },
+			outcomes: { ready: 0, paused: 0 }
 		},
 		plannedRequests: 0,
 		requests: { ready: 0, paused: 0 },
@@ -76,7 +77,7 @@ function evaluate(options) {
 				record.work.requests.forEach(function (request) {
 					if (
 						!Object.prototype.hasOwnProperty.call(
-							record.requests,
+							record.evidence.requests,
 							request.id
 						)
 					) {
@@ -95,7 +96,8 @@ function evaluate(options) {
 				var buckets = {
 					delivery: result.waiting.deliveries,
 					activation: result.waiting.activations,
-					notification: result.waiting.notifications
+					notification: result.waiting.notifications,
+					"oracle-outcome": result.waiting.outcomes
 				};
 
 				buckets[entry.event.kind][entry.mode]++;
