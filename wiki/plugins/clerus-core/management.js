@@ -507,12 +507,49 @@ function create(options) {
 		return runtime.resume(title);
 	}
 
+	var setRequestTimer = options.setRequestTimer || function (
+		callback,
+		milliseconds
+	) {
+		return setTimeout(callback, milliseconds);
+	};
+
+	var clearRequestTimer = options.clearRequestTimer || function (handle) {
+		clearTimeout(handle);
+	};
+
+	var requestDelay = options.requestDelay === undefined
+		? 1000
+		: options.requestDelay;
+
+	if (
+		!Number.isInteger(requestDelay) ||
+		requestDelay < 100 ||
+		requestDelay > 60000
+	) {
+		throw new Error(
+			"Request delay must be between 100 and 60000 milliseconds"
+		);
+	}
+
+	if (
+		typeof setRequestTimer !== "function" ||
+		typeof clearRequestTimer !== "function"
+	) {
+		throw new Error("Request servicing requires timer functions");
+	}
+
+	var requestsEnabled = false;
+	var requestTimer = null;
+
 	function automaticState() {
 		return {
 			enabled: automaticEnabled,
 			delay: automaticDelay,
 			observationEnabled: observationEnabled,
-			observationDelay: observationDelay
+			observationDelay: observationDelay,
+			requestsEnabled: requestsEnabled,
+			requestDelay: requestDelay
 		};
 	}
 
@@ -791,6 +828,91 @@ function create(options) {
 		};
 	}
 
+	function requestStep() {
+		if (options.oracleRegistry === undefined) {
+			throw new Error("Oracle registry is not configured");
+		}
+
+		return {
+			recovery: runtime.recover(),
+			facts: runtime.flushRequestFacts(),
+			delivery: runtime.drainMessages(),
+			requests: runtime.runRequests({ recover: false })
+		};
+	}
+
+	function stopRequests(publishState) {
+		requestsEnabled = false;
+
+		if (requestTimer !== null) {
+			clearRequestTimer(requestTimer);
+			requestTimer = null;
+		}
+
+		if (publishState !== false) {
+			publishAutomaticState();
+		}
+
+		return automaticState();
+	}
+
+	function scheduleRequests() {
+		if (
+			disposed ||
+			!requestsEnabled ||
+			requestTimer !== null
+		) {
+			return;
+		}
+
+		requestTimer = setRequestTimer(function () {
+			requestTimer = null;
+
+			if (disposed || !requestsEnabled) {
+				return;
+			}
+
+			if (busy) {
+				scheduleRequests();
+				return;
+			}
+
+			try {
+				command(
+					"requests-step",
+					undefined,
+					undefined,
+					"automatic-requests"
+				);
+			} catch (error) {
+				stopRequests();
+
+				publish(
+					"requests-stopped",
+					null,
+					error,
+					"automatic-requests"
+				);
+
+				return;
+			}
+
+			scheduleRequests();
+		}, requestDelay);
+	}
+
+	function startRequests() {
+		if (options.oracleRegistry === undefined) {
+			throw new Error("Oracle registry is not configured");
+		}
+
+		requestsEnabled = true;
+		scheduleRequests();
+		publishAutomaticState();
+
+		return automaticState();
+	}
+
 	function command(name, title, eventId, origin) {
 		if (disposed) {
 			throw new Error("Clerus management adapter is disposed");
@@ -905,6 +1027,18 @@ function create(options) {
 
 				case "oracle-status":
 					result = oracleStatus();
+					break;
+
+				case "requests-step":
+					result = requestStep();
+					break;
+
+				case "requests-start":
+					result = startRequests();
+					break;
+
+				case "requests-stop":
+					result = stopRequests();
 					break;
 
 				default:
@@ -1112,6 +1246,7 @@ function create(options) {
 
 		stopAutomatic(false);
 		stopObservation(false);
+		stopRequests(false);
 		publishAutomaticState();
 	}
 

@@ -186,7 +186,22 @@ function create(options) {
 		});
 	}
 
-	function run() {
+	function run(value) {
+		var policy = value === undefined
+			? { recover: true }
+			: schemas.copyJSON(value);
+
+		if (
+			!schemas.isRecord(policy) ||
+			Object.keys(policy).length !== 1 ||
+			!Object.prototype.hasOwnProperty.call(policy, "recover") ||
+			typeof policy.recover !== "boolean"
+		) {
+			throw new Error(
+				"Request run policy requires a boolean recover field"
+			);
+		}
+
 		if (servicing) {
 			throw new Error("Request service is already running");
 		}
@@ -275,6 +290,15 @@ function create(options) {
 						entry.mode !== "ready"
 					) {
 						item.reason = "request-not-serviceable";
+						report.blocked.push(item);
+						return;
+					}
+
+					if (
+						entry.attempt !== null &&
+						!policy.recover
+					) {
+						item.reason = "recovery-not-requested";
 						report.blocked.push(item);
 						return;
 					}

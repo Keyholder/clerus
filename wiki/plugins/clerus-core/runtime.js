@@ -1724,7 +1724,7 @@ function resumePass(title) {
 	});
 }
 
-function runRequestsPass() {
+function runRequestsPass(policy) {
 	if (
 		this.executing ||
 		this.scheduler.running ||
@@ -1741,7 +1741,7 @@ function runRequestsPass() {
 	this.executing = true;
 
 	try {
-		return this.requestService.run();
+		return this.requestService.run(policy);
 	} finally {
 		this.executing = false;
 	}

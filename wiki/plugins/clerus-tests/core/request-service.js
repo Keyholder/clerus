@@ -331,6 +331,46 @@ async function testAdapterErrorIsNotOutcome(tw) {
 	assert(f.counts().deliveries === 0);
 }
 
+async function testFirstAttemptsOnly(tw) {
+	var f = fixture(tw, function () {
+		// The adapter returns without a terminal outcome.
+	});
+
+	var first = f.runtime.runRequests({ recover: false });
+
+	assert(first.started.length === 1);
+
+	await turn();
+
+	assert(f.counts().starts === 1);
+	assert(f.counts().recoveries === 0);
+
+	var second = f.runtime.runRequests({ recover: false });
+
+	assert(second.started.length === 0);
+	assert(second.recovered.length === 0);
+	assert(second.blocked.some(function (entry) {
+		return entry.reason === "recovery-not-requested";
+	}));
+
+	await turn();
+
+	assert(f.counts().starts === 1);
+	assert(f.counts().recoveries === 0);
+
+	/*
+	Recovery remains an explicit available operation.
+	*/
+	var manual = f.runtime.runRequests({ recover: true });
+
+	assert(manual.recovered.length === 1);
+
+	await turn();
+
+	assert(f.counts().starts === 1);
+	assert(f.counts().recoveries === 1);
+}
+
 exports.run = async function (tw) {
 	var cases = [
 		[
@@ -348,6 +388,10 @@ exports.run = async function (tw) {
 		[
 			"service: adapter exception is not a terminal outcome",
 			testAdapterErrorIsNotOutcome
+		],
+		[
+			"service: first-attempt policy never repeats saved attempts",
+			testFirstAttemptsOnly
 		]
 	];
 
