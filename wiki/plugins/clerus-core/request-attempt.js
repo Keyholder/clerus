@@ -126,6 +126,15 @@ function configuration(value) {
 	}));
 }
 
+/*
+Compare checkpoint content without depending on object field order.
+The shared copier rejects accessors and other non-JSON input.
+*/
+function checkpointFingerprint(value) {
+	return JSON.stringify(canonical(schemas.copyJSON(value)));
+}
+
 exports.validate = validate;
 exports.initial = initial;
 exports.configuration = configuration;
+exports.checkpointFingerprint = checkpointFingerprint;

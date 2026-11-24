@@ -859,6 +859,100 @@ function create(options) {
 		};
 	}
 
+	function checkpointAttempt(
+		title,
+		requestId,
+		attemptId,
+		expectedRevision,
+		value
+	) {
+		requestSchema.identity(requestId);
+		requestSchema.identity(attemptId);
+
+		if (
+			!Number.isSafeInteger(expectedRevision) ||
+			expectedRevision < 0 ||
+			expectedRevision >= Number.MAX_SAFE_INTEGER
+		) {
+			throw new Error("Invalid expected attempt revision");
+		}
+
+		/*
+		Isolate supplied data before inspecting or publishing it.
+		This also rejects accessors without invoking them.
+		*/
+		var checkpoint = schemas.copyJSON(value);
+		var fingerprint =
+			requestAttempts.checkpointFingerprint(checkpoint);
+
+		var loaded = read(title);
+		var record = loaded.record;
+
+		if (!hasOwn(record.requests, requestId)) {
+			throw new Error("Request is not waiting");
+		}
+
+		var entry = record.requests[requestId];
+		var attempt = entry.attempt;
+
+		if (attempt === null || attempt.id !== attemptId) {
+			throw new Error("Request attempt does not match");
+		}
+
+		/*
+		Confirm the immediately preceding update without writing.
+
+		Confirmation is allowed even if the request was paused
+		after that update. It grants no execution permission.
+		*/
+		if (
+			attempt.revision === expectedRevision + 1 &&
+			requestAttempts.checkpointFingerprint(
+				attempt.checkpoint
+			) === fingerprint
+		) {
+			return {
+				status: "already-updated",
+				journal: title,
+				request: requestId,
+				attempt: attemptId,
+				revision: attempt.revision
+			};
+		}
+
+		if (attempt.revision !== expectedRevision) {
+			throw new Error("Request attempt revision conflict");
+		}
+
+		if (entry.mode !== "ready") {
+			throw new Error("Request is paused");
+		}
+
+		attempt.checkpoint = checkpoint;
+		attempt.revision = expectedRevision + 1;
+
+		/*
+		Preserve the normative content of existing active work.
+
+		Registering a fact about a previously started attempt is
+		not the same as starting new external work.
+		*/
+		replace(
+			loaded,
+			record,
+			options.platform,
+			"ContinuationAttemptCheckpointError"
+		);
+
+		return {
+			status: "updated",
+			journal: title,
+			request: requestId,
+			attempt: attemptId,
+			revision: attempt.revision
+		};
+	}
+
 	return Object.freeze({
 		accept: accept,
 		read: read,
@@ -868,7 +962,8 @@ function create(options) {
 		acceptEvent: acceptEvent,
 		failEvent: failEvent,
 		completeEphemeral: completeEphemeral,
-		registerAttempt: registerAttempt
+		registerAttempt: registerAttempt,
+		checkpointAttempt: checkpointAttempt
 	});
 }
 
