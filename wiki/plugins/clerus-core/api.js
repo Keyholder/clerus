@@ -31,7 +31,9 @@ function create(options) {
 		"inspect",
 		"recordWalDeletion",
 		"terminateEvent",
-		"resolveEvent"
+		"resolveEvent",
+		"runRequests",
+		"flushRequestFacts"
 	].forEach(function (name) {
 		Object.defineProperty(api, name, {
 			value: runtime[name].bind(runtime),

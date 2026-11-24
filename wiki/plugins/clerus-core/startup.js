@@ -17,12 +17,34 @@ exports.startup = function () {
 	}
 
 	var platform = $tw.browser ? "browser" : "node";
+	var oracleRegistry;
+	var oracleConfigurationError = null;
+
+	try {
+		oracleRegistry = require(
+			"$:/plugins/clerus/core/oracle-modules.js"
+		).load($tw, platform).registry;
+	} catch (error) {
+		/*
+		Disable new oracle execution without disabling management
+		of already accepted Clerus obligations.
+		*/
+		oracleConfigurationError = error;
+
+		console.error(
+			"Clerus oracle configuration:",
+			error
+		);
+	}
+
 	var management = require(
 		"$:/plugins/clerus/core/management.js"
 	).create({
 		tw: $tw,
 		wiki: $tw.wiki,
-		platform: platform
+		platform: platform,
+		oracleRegistry: oracleRegistry,
+		oracleConfigurationError: oracleConfigurationError
 	});
 
 	Object.defineProperty($tw, "clerus", {

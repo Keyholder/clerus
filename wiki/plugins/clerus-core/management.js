@@ -186,6 +186,7 @@ function create(options) {
 		Tiddler: tw.Tiddler,
 		platform: platform,
 		newId: newId,
+		oracleRegistry: options.oracleRegistry,
 		resolveExecutor: resolveExecutor,
 		autoCollectJobs: false,
 
@@ -268,7 +269,8 @@ function create(options) {
 		return {
 			prototypeReceipts: receipts,
 			recovery: runtime.recover(),
-			delivery: runtime.drainMessages()
+			delivery: runtime.drainMessages(),
+			oracles: oracleStatus()
 		};
 	}
 
@@ -767,6 +769,28 @@ function create(options) {
 		return automaticState();
 	}
 
+	function oracleStatus() {
+		var view = runtime.inspect();
+
+		return {
+			configured: options.oracleRegistry !== undefined,
+
+			configurationError: options.oracleConfigurationError
+				? {
+					name: String(
+						options.oracleConfigurationError.name || "Error"
+					),
+					message: String(
+						options.oracleConfigurationError.message ||
+						options.oracleConfigurationError
+					)
+				}
+				: null,
+
+			service: view.requestService
+		};
+	}
+
 	function command(name, title, eventId, origin) {
 		if (disposed) {
 			throw new Error("Clerus management adapter is disposed");
@@ -871,6 +895,18 @@ function create(options) {
 					result = resolutionManagement.accept(title);
 					break;
 
+				case "requests-run":
+					result = runtime.runRequests();
+					break;
+
+				case "requests-flush":
+					result = runtime.flushRequestFacts();
+					break;
+
+				case "oracle-status":
+					result = oracleStatus();
+					break;
+
 				default:
 					throw new Error("Unknown Clerus command: " + name);
 			}
@@ -965,6 +1001,7 @@ function create(options) {
 				if (
 					record.work === null &&
 					Object.keys(record.events).length === 0 &&
+					Object.keys(record.requests).length === 0 &&
 					record.retainUntil <= timestamp
 				) {
 					expired = true;

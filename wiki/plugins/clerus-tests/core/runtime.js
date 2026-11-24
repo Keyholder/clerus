@@ -238,7 +238,9 @@ function testPublicManagementSurface(tw) {
 		"inspect",
 		"recordWalDeletion",
 		"terminateEvent",
-		"resolveEvent"
+		"resolveEvent",
+		"runRequests",
+		"flushRequestFacts"
 	].sort();
 
 	assert(Object.isFrozen(api));
