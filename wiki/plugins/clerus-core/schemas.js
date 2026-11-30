@@ -217,6 +217,13 @@ function formOf(document) {
 		return "oracle";
 	}
 
+	if (document.form === "plugin-source") {
+		require("$:/plugins/clerus/core/plugin-source-schema.js")
+			.validate(document);
+
+		return "plugin-source";
+	}
+
 	throw new Error("Unsupported document form");
 }
 

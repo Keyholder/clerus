@@ -16,6 +16,7 @@ var SUITES = Object.freeze([
 	"scope",
 	"operations",
 	"document-updates",
+	"plugin-source",
 	"warrants",
 	"reaction",
 	"integration",

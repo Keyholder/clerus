@@ -96,6 +96,7 @@ function open(options) {
 	[
 		"readJob",
 		"readTiddler",
+		"readPluginSource",
 		"readWarrantBinding",
 		"authorizeWarrantBinding",
 		"readWarrantSelection",
@@ -1712,6 +1713,75 @@ function open(options) {
 						options.readTiddler(node.value),
 						node.value
 					);
+				},
+
+				inspectPluginSource: function () {
+					assertPresent(node);
+
+					if (node.form !== "plugin-source") {
+						throw new Error(
+							"Document is not a plugin source"
+						);
+					}
+
+					if (
+						typeof options.readPluginSource !== "function"
+					) {
+						throw new Error(
+							"Plugin source reading is unavailable"
+						);
+					}
+
+					var result = schemas.copyJSON(
+						options.readPluginSource(
+							schemas.copyJSON(node.value)
+						)
+					);
+
+					if (
+						!schemas.isRecord(result) ||
+						typeof result.exists !== "boolean" ||
+						typeof result.readable !== "boolean" ||
+						(result.readable && !result.exists) ||
+						(
+							result.readable
+								? result.reason !== null ||
+									!schemas.isRecord(result.tiddlers)
+								: typeof result.reason !== "string" ||
+									result.reason.length === 0 ||
+									result.tiddlers !== null
+						)
+					) {
+						throw new Error(
+							"Invalid plugin source inspection result"
+						);
+					}
+
+					if (result.readable) {
+						Object.keys(result.tiddlers).forEach(
+							function (title) {
+								var fields = result.tiddlers[title];
+
+								if (
+									title.length === 0 ||
+									!schemas.isRecord(fields) ||
+									fields.title !== title ||
+									!Object.keys(fields).every(
+										function (key) {
+											return typeof fields[key] ===
+												"string";
+										}
+									)
+								) {
+									throw new Error(
+										"Invalid plugin source entry"
+									);
+								}
+							}
+						);
+					}
+
+					return result;
 				},
 
 				inspectMission: function () {

@@ -30,6 +30,9 @@ var warrant = require(
 var oracle = require(
 	"$:/plugins/clerus/core/documents/oracle.js"
 );
+var pluginSource = require(
+	"$:/plugins/clerus/core/documents/plugin-source.js"
+);
 
 exports.create = function (form, access) {
 	switch (form) {
@@ -56,6 +59,9 @@ exports.create = function (form, access) {
 
 		case "oracle":
 			return oracle.create(access);
+
+		case "plugin-source":
+			return pluginSource.create(access);
 
 		default:
 			throw new Error("Unsupported instrument form: " + form);

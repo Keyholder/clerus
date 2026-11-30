@@ -36,6 +36,9 @@ var warrantEditing = require(
 var localCustody = require(
 	"$:/plugins/clerus/core/local-custody.js"
 );
+var pluginSources = require(
+	"$:/plugins/clerus/core/plugin-source-reader.js"
+);
 
 function create(options) {
 	schemas.assertPlatform(options.platform);
@@ -122,6 +125,13 @@ function create(options) {
 
 	return Object.freeze({
 		readTiddler: options.store.read.bind(options.store),
+
+		readPluginSource: function (declaration) {
+			return pluginSources.read(
+				options.store.read.bind(options.store),
+				declaration
+			);
+		},
 
 		readJob: function (title) {
 			return jobViews.read(options.store, title);
