@@ -70,6 +70,7 @@ var SUITES = Object.freeze([
 	"oracle-driving",
 	"oracle-demo",
 	"source-research",
+	"research-openrouter",
 	"planned-scope",
 	"warrant-discovery",
 	"warrant-generation",

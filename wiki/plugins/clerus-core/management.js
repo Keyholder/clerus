@@ -1056,6 +1056,39 @@ function create(options) {
 					});
 					break;
 
+				case "source-research-demo":
+				case "source-research-openrouter":
+					result = require(
+						"$:/plugins/clerus/core/source-research-management.js"
+					).prepare({
+						wiki: wiki,
+						Tiddler: tw.Tiddler,
+						platform: platform,
+						newId: newId,
+						now: clock,
+
+						retentionDelay: prototypeWalReceipts
+							? 150000
+							: 0,
+
+						oracleRegistry: options.oracleRegistry,
+
+						mode: name === "source-research-openrouter"
+							? "openrouter"
+							: "local",
+
+						openrouterRevision: platform === "node"
+							? (
+								require("process").env
+									.CLERUS_OPENROUTER_REVISION === undefined
+									? "1"
+									: require("process").env
+										.CLERUS_OPENROUTER_REVISION
+							)
+							: "1"
+					});
+					break;
+
 				default:
 					throw new Error("Unknown Clerus command: " + name);
 			}

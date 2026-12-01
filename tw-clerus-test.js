@@ -1,3 +1,4 @@
+require('node:http').setGlobalProxyFromEnv();
 const $tw = require('tiddlywiki').TiddlyWiki();
 $tw.boot.argv = ['wiki'];
 $tw.boot.boot();
