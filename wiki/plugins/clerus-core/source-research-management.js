@@ -30,10 +30,6 @@ function prepare(options) {
 		throw new Error("Research mode must be local or openrouter");
 	}
 
-	if (mode === "openrouter" && options.platform !== "node") {
-		throw new Error("OpenRouter research must be prepared on Node.js");
-	}
-
 	if (
 		!options.oracleRegistry ||
 		typeof options.oracleRegistry.resolve !== "function"
@@ -99,6 +95,38 @@ function prepare(options) {
 		]
 	};
 
+	if (options.task !== undefined) {
+		task = schemas.copyJSON(options.task);
+	}
+
+	if (
+		!schemas.isRecord(task) ||
+		Object.keys(task).length !== 4 ||
+		typeof task.revision !== "string" ||
+		task.revision.trim().length === 0 ||
+		typeof task.question !== "string" ||
+		task.question.trim().length === 0 ||
+		typeof task.normative !== "string" ||
+		task.normative.trim().length === 0 ||
+		!Array.isArray(task.sources) ||
+		task.sources.length === 0 ||
+		task.sources.length > 32
+	) {
+		throw new Error("Invalid research task");
+	}
+
+	task.sources.forEach(function (entry) {
+		if (
+			!schemas.isRecord(entry) ||
+			Object.keys(entry).length !== 2 ||
+			(entry.source !== "core" && entry.source !== "tests") ||
+			typeof entry.title !== "string" ||
+			entry.title.length === 0
+		) {
+			throw new Error("Invalid research source selection");
+		}
+	});
+
 	var store = new Store({
 		wiki: options.wiki,
 		Tiddler: options.Tiddler
@@ -131,6 +159,23 @@ function prepare(options) {
 			);
 		}
 	});
+
+	require("$:/plugins/clerus/core/research-contract.js")
+		.normalizeInput({
+			revision: task.revision,
+			question: task.question,
+			normative: task.normative,
+
+			materials: task.sources.map(function (entry, index) {
+				return {
+					id: "m" + (index + 1),
+					source: entry.source,
+					plugin: declarations[entry.source].plugin,
+					title: entry.title,
+					fields: corpora[entry.source][entry.title]
+				};
+			})
+		});
 
 	var project = "Clerus Source Research/" + options.newId();
 	var job = "$:/clerus/jobs/source-research-" + options.newId();

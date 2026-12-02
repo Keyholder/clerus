@@ -913,7 +913,7 @@ function create(options) {
 		return automaticState();
 	}
 
-	function command(name, title, eventId, origin) {
+	function command(name, title, eventId, origin, input) {
 		if (disposed) {
 			throw new Error("Clerus management adapter is disposed");
 		}
@@ -1087,6 +1087,66 @@ function create(options) {
 							)
 							: "1"
 					});
+					break;
+
+				case "source-research-start":
+					if (
+						!input ||
+						(input.mode !== "local" &&
+							input.mode !== "openrouter")
+					) {
+						throw new Error("Select a research profile");
+					}
+
+					var researchRevision = "1";
+
+					if (input.mode === "openrouter") {
+						researchRevision = platform === "browser"
+							? JSON.parse(
+								wiki.getTiddlerText(
+									"$:/config/clerus/research/browser"
+								) || ""
+							).revision
+							: (
+								require("process").env
+									.CLERUS_OPENROUTER_REVISION || "1"
+							);
+					}
+
+					result = require(
+						"$:/plugins/clerus/core/source-research-management.js"
+					).prepare({
+						wiki: wiki,
+						Tiddler: tw.Tiddler,
+						platform: platform,
+						newId: newId,
+						now: clock,
+						retentionDelay: prototypeWalReceipts
+							? 150000
+							: 0,
+						oracleRegistry: options.oracleRegistry,
+						mode: input.mode,
+						openrouterRevision: researchRevision,
+						task: input.task
+					});
+
+					try {
+						changeCustody(result.journal, platform);
+						result.service = service();
+						startRequests();
+					} catch (launchError) {
+						/*
+						Preparation may already have created durable
+						objects. Do not present this as a clean rollback.
+						*/
+						launchError.research = {
+							project: result.project,
+							job: result.job,
+							journal: result.journal
+						};
+
+						throw launchError;
+					}
 					break;
 
 				default:
@@ -1305,7 +1365,19 @@ function create(options) {
 		automaticStateTitle: reports.automaticStateTitle,
 		command: command,
 		start: start,
-		dispose: dispose
+		dispose: dispose,
+		startResearch: function (input) {
+			return command(
+				"source-research-start",
+				undefined,
+				undefined,
+				"manual",
+				input
+			);
+		},
+		researchStatus: function () {
+			return oracleStatus();
+		}
 	});
 }
 

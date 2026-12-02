@@ -69,3 +69,40 @@ exports.node = function () {
 		timeoutMs: 120000
 	});
 };
+
+exports.browser = function () {
+	var config;
+
+	try {
+		config = JSON.parse(
+			$tw.wiki.getTiddlerText(
+				"$:/config/clerus/research/browser"
+			) || ""
+		);
+	} catch (error) {
+		throw new Error("Invalid browser research configuration");
+	}
+
+	if (
+		!config ||
+		typeof config.model !== "string" ||
+		config.model.trim().length === 0 ||
+		typeof config.revision !== "string" ||
+		config.revision.trim().length === 0
+	) {
+		throw new Error("Browser research model and revision are required");
+	}
+
+	var keys = require(
+		"$:/plugins/clerus/core/browser-oracle-key.js"
+	);
+
+	return openrouter.create({
+		fetch: window.fetch.bind(window),
+		AbortController: window.AbortController,
+		readKey: keys.read,
+		model: config.model.trim(),
+		revision: config.revision,
+		timeoutMs: 120000
+	});
+};
