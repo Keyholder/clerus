@@ -9,15 +9,13 @@ module-type: library
 var PREFIX = "$:/plugins/clerus/tests/core/";
 
 var SUITES = Object.freeze([
-	// Foundations and document capabilities
+	// Foundations, document scopes and local reactions
 	"foundation",
 	"job-titles",
 	"title-issuance",
 	"scope",
 	"operations",
 	"document-updates",
-	"plugin-source",
-	"warrants",
 	"reaction",
 	"integration",
 
@@ -31,17 +29,20 @@ var SUITES = Object.freeze([
 	"project-perspective",
 	"mission-reaction",
 	"mission-mutations",
-	"warrant-bindings",
 	"mission-transactions",
 	"task-mutations",
 
-	// Local messaging and ephemeral execution
+	// Documentary access to tiddlers and plugin packages
+	"plugin-source",
+	"warrants",
+	"warrant-bindings",
+
+	// Local messaging, scheduling and ephemeral lifecycle
 	"message-policy",
 	"orders",
 	"reports",
 	"scheduler",
 	"mission-delivery",
-	"warrant-delegation",
 	"mission-delivery-boundaries",
 	"lifecycle",
 	"scheduler-lifecycle",
@@ -55,26 +56,11 @@ var SUITES = Object.freeze([
 	"assigned-establishment",
 	"ephemeral-staff-founding",
 
-	// Virtual planning and proposal conversion
-	"oracle-schema",
-	"oracle-registry",
-	"request-service",
-	"request-schema",
+	// Virtual planning, proposals and persistent establishment
 	"plan",
 	"plan-snapshot",
 	"plan-operations",
-	"planned-requests",
-	"oracle-requests",
-	"oracle-normalization",
-	"oracle-management",
-	"oracle-driving",
-	"oracle-demo",
-	"source-research",
-	"research-openrouter",
 	"planned-scope",
-	"warrant-discovery",
-	"warrant-generation",
-	"warrant-editing",
 	"planned-reaction",
 	"planned-messages",
 	"planned-sending",
@@ -85,24 +71,43 @@ var SUITES = Object.freeze([
 	"planned-establishment",
 	"planned-founding",
 
-	// Accepted work, publication and recovery
+	// Warrant discovery, generation, editing and delegation
+	"warrant-discovery",
+	"warrant-generation",
+	"warrant-editing",
+	"warrant-delegation",
+
+	// Oracle declarations, contracts and planned requests
+	"oracle-schema",
+	"oracle-registry",
+	"request-schema",
+	"planned-requests",
+	"oracle-requests",
+	"oracle-normalization",
+
+	// Accepted work, materialization and recovery
 	"material-work",
 	"materialization",
-	"warrant-generation-recovery",
-	"warrant-editing-protocols",
 	"materialization-barrier",
-	"warrant-write-barrier",
 	"work-compatibility",
 	"continuations",
 	"event-publication",
 	"event-acceptance",
 	"event-failures",
+	"recovery",
+	"material-birth",
+
+	// Warrant write barriers and recoverable effects
+	"warrant-write-barrier",
+	"warrant-generation-recovery",
+	"warrant-editing-protocols",
+
+	// Durable requests, attempts, checkpoints and outcomes
 	"request-publication",
 	"request-attempts",
 	"request-checkpoints",
 	"request-outcomes",
-	"recovery",
-	"material-birth",
+	"request-service",
 
 	// Continuation events and persistent execution
 	"continuation-events",
@@ -169,6 +174,13 @@ var SUITES = Object.freeze([
 	"management-lifecycle",
 	"management-retention",
 	"presentation-tree",
+	"oracle-management",
+	"oracle-driving",
+
+	// Demonstration applications and external transport
+	"oracle-demo",
+	"source-research",
+	"research-openrouter",
 ]);
 
 function describe(error) {
